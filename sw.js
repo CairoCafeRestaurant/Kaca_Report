@@ -1,4 +1,4 @@
-const CACHE_NAME = "kassa-uzs-v1";
+const CACHE_NAME = "kassa-uzs-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,13 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of ASSETS) {
+        try {
+          await cache.add(asset);
+        } catch (_) {}
+      }
+    })
   );
   self.skipWaiting();
 });
