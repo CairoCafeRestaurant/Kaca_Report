@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جرد الكاسا / Касса (UZS)</title>
+
+  <!-- إعدادات PWA -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الكاسا UZS" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .card {
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    h1 { font-size: 18px; margin: 0; }
+    .actions-top { display: flex; gap: 8px; align-items: center; }
+    .lang-btn, .clear-btn, .install-btn {
+      background: #334155; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px;
+    }
+    .install-btn {
+      background: #0284c7;
+      display: none;
+    }
+    .section {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #020617; color: var(--text); font-size: 15px;
+    }
+    .denom-row { display: grid; grid-template-columns: 105px 1fr 115px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .denom-label { font-size: 13px; font-weight: 600; }
+    .denom-row input { padding: 7px 9px; font-size: 14px; text-align: center; }
+    .denom-sub { font-size: 12px; color: var(--muted); text-align: end; }
+    .summary {
+      background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
+      padding: 12px; margin: 14px 0; font-size: 14px; line-height: 1.85;
+    }
+    .ok { color: var(--accent); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+    .submit-row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .pin-inline {
+      padding: 12px 10px;
+      text-align: center;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .submit {
+      width: 100%; padding: 12px; border: 0; border-radius: 10px;
+      background: var(--accent); color: #052e16; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .msg { margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <h1 id="t-title">جرد الكاسا اليومي (UZS) / Касса</h1>
+      <div class="actions-top">
+        <button type="button" class="install-btn" id="installBtn">تثبيت</button>
+        <button type="button" class="lang-btn" id="langToggle">RU / عربي</button>
+      </div>
+    </div>
+
+    <form id="shiftForm">
+      <div class="section">
+        <div class="section-title" id="t-sec-basic">بيانات الوردية</div>
+        <div class="field">
+          <label id="l-cashier">اسم الكاشير / الوردية</label>
+          <input type="text" id="cashier" required />
+        </div>
+        <div class="field">
+          <label id="l-opening">رصيد أول الوردية (النقد الموجود من قبل) (UZS)</label>
+          <input type="number" step="1" id="openingCash" value="0" required />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title" id="t-sec-pos">المبيعات اليومية POS (UZS)</div>
+        <div class="field">
+          <label id="l-pos-cash">مبيعات POS كاش (UZS)</label>
+          <input type="number" step="1" id="posCash" value="0" required />
+        </div>
+        <div class="field">
+          <label id="l-pos-terminal">مبيعات POS ترمنال (UZS)</label>
+          <input type="number" step="1" id="posTerminal" value="0" required />
+        </div>
+        <div class="field">
+          <label id="l-pos-transfers">مبيعات POS تحويلات (UZS)</label>
+          <input type="number" step="1" id="posTransfers" value="0" required />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title" id="t-sec-cashflow">الحركات النقدية للصندوق (UZS)</div>
+        <div class="field">
+          <label id="l-expenses">(-) المصروفات المسحوبة نقداً (UZS)</label>
+          <input type="number" step="1" id="cashExpenses" value="0" required />
+        </div>
+        <div class="field">
+          <label id="l-refunds">(+) النقدية المسترجعة للكاسا (UZS)</label>
+          <input type="number" step="1" id="cashRefunds" value="0" required />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span id="t-denom">حاسبة فئات السوم (UZS)</span>
+          <button type="button" class="clear-btn" id="clearDenoms">تصفير</button>
+        </div>
+        <div id="denomRows"></div>
+      </div>
+
+      <div class="field">
+        <label id="l-notes">ملاحظات</label>
+        <textarea id="notes" rows="2" placeholder="-"></textarea>
+      </div>
+
+      <div class="summary">
+        <div><span id="l-pos-total">إجمالي المبيعات اليومية (POS):</span> <strong id="posTotal">0 UZS</strong></div>
+        <div><span id="l-expected-lbl">إجمالي النقدية في الصندوق اليومي:</span> <strong id="expectedCash">0 UZS</strong></div>
+        <div><span id="l-denom-total">مجموع حاسبة الفئات (UZS):</span> <strong id="denomTotal">0 UZS</strong></div>
+        <div><span id="l-var">الفرق (الفئات - الصندوق):</span> <strong id="variance">0 UZS</strong></div>
+        <div><span id="l-status-lbl">حالة المطابقة:</span> <span id="statusText" class="ok">مطابق</span></div>
+      </div>
+
+      <div class="submit-row">
+        <input
+          type="password"
+          id="pin"
+          class="pin-inline"
+          inputmode="text"
+          maxlength="6"
+          pattern="[A-Za-z0-9]{6}"
+          placeholder="PIN (6)"
+          aria-label="PIN"
+          required
+        />
+        <button type="submit" class="submit" id="btn-submit">إرسال التقرير وحفظ الجرد</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    // ضع رابط نشر Google Apps Script Web App هنا
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkmc4OVIrzUAXERsJwws0v2wGihuQgNHXgjqo8YLv7mRTt7DmuH9EHNeU8P8gE1KAT/exec";
+    const DENOMS = [100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    let lang = "ar";
+    let deferredInstallPrompt = null;
+
+    const i18n = {
+      ar: {
+        dir: "rtl", title: "جرد الكاسا اليومي (UZS) / Касса",
+        secBasic: "بيانات الوردية", cashier: "اسم الكاشير / الوردية",
+        opening: "رصيد أول الوردية (النقد الموجود من قبل) (UZS)",
+        secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS كاش (UZS)",
+        posTerminal: "مبيعات POS ترمنال (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
+        secCashflow: "الحركات النقدية للصندوق (UZS)",
+        expenses: "(-) المصروفات المسحوبة نقداً (UZS)", refunds: "(+) النقدية المسترجعة للكاسا (UZS)",
+        denomTitle: "حاسبة فئات السوم (UZS)", clear: "تصفير", notes: "ملاحظات",
+        posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "إجمالي النقدية في الصندوق اليومي:",
+        denomTotalLbl: "مجموع حاسبة الفئات (UZS):", varLbl: "الفرق (الفئات - الصندوق):",
+        statusLbl: "حالة المطابقة:", submit: "إرسال التقرير وحفظ الجرد",
+        install: "تثبيت",
+        pinInvalid: "رمز PIN يجب أن يتكون من 6 أحرف وأرقام.",
+        match: "مطابق للصندوق ✅", surplus: "زيادة عن الصندوق 📈", shortage: "عجز عن الصندوق ⚠️",
+        toggle: "RU / عربي", sending: "جاري الإرسال...", done: "تم إرسال التقرير وحفظه في Google Sheet ✅"
+      },
+      ru: {
+        dir: "ltr", title: "Закрытие кассы (UZS) / جرد الكاسا",
+        secBasic: "Данные смены", cashier: "Имя кассира / Смена",
+        opening: "Остаток на начало смены (наличные) (UZS)",
+        secPos: "Продажи за день POS (UZS)", posCash: "POS наличные (UZS)",
+        posTerminal: "POS терминал (UZS)", posTransfers: "POS переводы (UZS)",
+        secCashflow: "Движение наличных в кассе (UZS)",
+        expenses: "(-) Расходы наличными (UZS)", refunds: "(+) Возврат наличных в кассу (UZS)",
+        denomTitle: "Калькулятор купюр (UZS)", clear: "Очистить", notes: "Примечания",
+        posTotalLbl: "Итого продажи за день (POS):", expectedLbl: "Итого наличных в кассе за день:",
+        denomTotalLbl: "Сумма купюр (UZS):", varLbl: "Разница (Купюры - Касса):",
+        statusLbl: "Статус сверки:", submit: "Отправить отчет и сохранить",
+        install: "Установить",
+        pinInvalid: "PIN должен состоять из 6 букв и цифр.",
+        match: "Совпадает с кассой ✅", surplus: "Излишек над кассой 📈", shortage: "Недостача к кассе ⚠️",
+        toggle: "عربي / RU", sending: "Отправка...", done: "Отчет отправлен и сохранен в Google Sheet ✅"
+      }
+    };
+
+    const els = {
+      cashier: document.getElementById("cashier"),
+      pin: document.getElementById("pin"),
+      openingCash: document.getElementById("openingCash"),
+      posCash: document.getElementById("posCash"),
+      posTerminal: document.getElementById("posTerminal"),
+      posTransfers: document.getElementById("posTransfers"),
+      cashExpenses: document.getElementById("cashExpenses"),
+      cashRefunds: document.getElementById("cashRefunds"),
+      notes: document.getElementById("notes"),
+      denomRows: document.getElementById("denomRows"),
+      posTotal: document.getElementById("posTotal"),
+      expectedCash: document.getElementById("expectedCash"),
+      denomTotal: document.getElementById("denomTotal"),
+      variance: document.getElementById("variance"),
+      statusText: document.getElementById("statusText"),
+      msg: document.getElementById("msg"),
+      installBtn: document.getElementById("installBtn")
+    };
+
+    const fmt = (n) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n);
+    const fmtUZS = (n) => `${fmt(n)} UZS`;
+
+    function renderDenoms() {
+      els.denomRows.innerHTML = "";
+      DENOMS.forEach((d) => {
+        const row = document.createElement("div");
+        row.className = "denom-row";
+        row.innerHTML = `
+          <span class="denom-label">${fmt(d)}</span>
+          <input type="number" min="0" step="1" value="0" data-denom="${d}" />
+          <span class="denom-sub" id="sub-${d}">0 UZS</span>
+        `;
+        els.denomRows.appendChild(row);
+      });
+      els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => inp.addEventListener("input", calc));
+    }
+
+    function getDenoms() {
+      const parts = [];
+      let total = 0;
+      DENOMS.forEach((d) => {
+        const inp = els.denomRows.querySelector(`input[data-denom="${d}"]`);
+        const count = Math.max(0, Math.floor(Number(inp?.value || 0)));
+        const sub = count * d;
+        total += sub;
+        if (count > 0) parts.push(`${fmt(d)}×${count}`);
+        const el = document.getElementById(`sub-${d}`);
+        if (el) el.textContent = fmtUZS(sub);
+      });
+      return { total, summary: parts.length ? parts.join(" | ") : "-" };
+    }
+
+    function calc() {
+      const t = i18n[lang];
+      const opening = Number(els.openingCash.value || 0);
+      const posCash = Number(els.posCash.value || 0);
+      const posTerminal = Number(els.posTerminal.value || 0);
+      const posTransfers = Number(els.posTransfers.value || 0);
+      const expenses = Number(els.cashExpenses.value || 0);
+      const refunds = Number(els.cashRefunds.value || 0);
+
+      const posTotal = posCash + posTerminal + posTransfers;
+      const expected = opening - expenses + refunds;
+      const denoms = getDenoms();
+      const variance = denoms.total - expected;
+
+      els.posTotal.textContent = fmtUZS(posTotal);
+      els.expectedCash.textContent = fmtUZS(expected);
+      els.denomTotal.textContent = fmtUZS(denoms.total);
+      els.variance.textContent = (variance > 0 ? "+" : "") + fmtUZS(variance);
+      els.statusText.className = "";
+
+      if (variance < 0) { els.statusText.textContent = `${t.shortage} (${fmtUZS(variance)})`; els.statusText.classList.add("bad"); }
+      else if (variance > 0) { els.statusText.textContent = `${t.surplus} (+${fmtUZS(variance)})`; els.statusText.classList.add("warn"); }
+      else { els.statusText.textContent = t.match; els.statusText.classList.add("ok"); }
+
+      return { opening, posCash, posTerminal, posTransfers, posTotal, expenses, refunds, expected, denoms, variance };
+    }
+
+    function applyLang() {
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      const map = {
+        "t-title": t.title, "t-sec-basic": t.secBasic, "l-cashier": t.cashier,
+        "l-opening": t.opening, "t-sec-pos": t.secPos, "l-pos-cash": t.posCash,
+        "l-pos-terminal": t.posTerminal, "l-pos-transfers": t.posTransfers,
+        "t-sec-cashflow": t.secCashflow, "l-expenses": t.expenses, "l-refunds": t.refunds,
+        "t-denom": t.denomTitle, "clearDenoms": t.clear, "l-notes": t.notes,
+        "l-pos-total": t.posTotalLbl, "l-expected-lbl": t.expectedLbl,
+        "l-denom-total": t.denomTotalLbl, "l-var": t.varLbl, "l-status-lbl": t.statusLbl,
+        "btn-submit": t.submit, "installBtn": t.install, "langToggle": t.toggle
+      };
+      Object.entries(map).forEach(([id, val]) => { document.getElementById(id).textContent = val; });
+      calc();
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      lang = lang === "ar" ? "ru" : "ar";
+      applyLang();
+    });
+
+    document.getElementById("clearDenoms").addEventListener("click", () => {
+      els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => inp.value = 0);
+      calc();
+    });
+
+    [els.openingCash, els.posCash, els.posTerminal, els.posTransfers, els.cashExpenses, els.cashRefunds]
+      .forEach((inp) => inp.addEventListener("input", calc));
+
+    document.getElementById("shiftForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const t = i18n[lang];
+      const pin = els.pin.value.trim().toUpperCase();
+
+      if (!/^[A-Z0-9]{6}$/.test(pin)) {
+        els.msg.textContent = t.pinInvalid;
+        els.pin.focus();
+        return;
+      }
+
+      const m = calc();
+      const payload = {
+        pin,
+        cashier: els.cashier.value.trim(),
+        opening_cash: m.opening,
+        pos_cash: m.posCash,
+        pos_terminal: m.posTerminal,
+        pos_transfers: m.posTransfers,
+        cash_expenses: m.expenses,
+        cash_refunds: m.refunds,
+        denominations_total: m.denoms.total,
+        denominations_summary: m.denoms.summary,
+        notes: els.notes.value.trim() || "-"
+      };
+
+      els.msg.textContent = t.sending;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        els.msg.textContent = t.done;
+        els.pin.value = "";
+      } catch (err) {
+        els.msg.textContent = "Error: " + err.message;
+      }
+    });
+
+    // دعم تثبيت PWA
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      els.installBtn.style.display = "inline-block";
+    });
+
+    els.installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      els.installBtn.style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    renderDenoms();
+    applyLang();
+  </script>
+</body>
+</html>
