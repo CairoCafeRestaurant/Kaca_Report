@@ -296,6 +296,7 @@
     }
 
     function renderDenoms() {
+      if (!els.denomRows) return;
       els.denomRows.innerHTML = "";
       DENOMS.forEach((d) => {
         const row = document.createElement("div");
@@ -314,7 +315,7 @@
       const parts = [];
       let total = 0;
       DENOMS.forEach((d) => {
-        const inp = els.denomRows.querySelector(`input[data-denom="${d}"]`);
+        const inp = els.denomRows ? els.denomRows.querySelector(`input[data-denom="${d}"]`) : null;
         const count = Math.max(0, Math.floor(Number(inp?.value || 0)));
         const sub = count * d;
         total += sub;
@@ -366,7 +367,10 @@
         "l-denom-total": t.denomTotalLbl, "l-var": t.varLbl, "l-status-lbl": t.statusLbl,
         "btn-submit": t.submit, "installBtn": t.install, "langToggle": t.toggle
       };
-      Object.entries(map).forEach(([id, val]) => { document.getElementById(id).textContent = val; });
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
       calc();
     }
 
@@ -376,5 +380,89 @@
     });
 
     document.getElementById("clearDenoms").addEventListener("click", () => {
+      if (!els.denomRows) return;
       els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => inp.value = 0);
       calc();
+    });
+
+    [els.openingCash, els.posCash, els.posTerminal, els.posTransfers, els.cashExpenses, els.cashRefunds]
+      .forEach((inp) => inp.addEventListener("input", calc));
+
+    document.getElementById("shiftForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const t = i18n[lang];
+      const pin = els.pin.value.trim().toUpperCase();
+
+      if (!/^[A-Z0-9]{6}$/.test(pin)) {
+        setMsg("bad", t.pinInvalid);
+        els.pin.focus();
+        return;
+      }
+
+      const m = calc();
+      const payload = {
+        pin,
+        cashier: els.cashier.value.trim(),
+        opening_cash: m.opening,
+        pos_cash: m.posCash,
+        pos_terminal: m.posTerminal,
+        pos_transfers: m.posTransfers,
+        cash_expenses: m.expenses,
+        cash_refunds: m.refunds,
+        denominations_total: m.denoms.total,
+        denominations_summary: m.denoms.summary,
+        notes: els.notes.value.trim() || "-"
+      };
+
+      els.submitBtn.disabled = true;
+      setMsg("", t.sending);
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setMsg("bad", data.error === "INVALID_PIN" ? t.pinWrong : t.sendFailed);
+          els.pin.focus();
+          return;
+        }
+
+        setMsg("ok", t.done);
+        els.pin.value = "";
+      } catch (err) {
+        setMsg("bad", `Error: ${err.message}`);
+      } finally {
+        els.submitBtn.disabled = false;
+      }
+    });
+
+    // دعم تثبيت PWA
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      els.installBtn.style.display = "inline-block";
+    });
+
+    els.installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      els.installBtn.style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    renderDenoms();
+    applyLang();
+  </script>
+</body>
+</html>

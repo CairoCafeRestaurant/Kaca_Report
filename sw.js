@@ -1,11 +1,5 @@
-const CACHE_NAME = "kassa-uzs-v3";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
-];
+const CACHE_NAME = "kassa-uzs-v4";
+const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -13,6 +7,11 @@ self.addEventListener("install", (event) => {
       for (const asset of ASSETS) {
         try {
           await cache.add(asset);
+        } catch (_) {}
+      }
+      for (const icon of ["./icon-192.png", "./icon-512.png"]) {
+        try {
+          await cache.add(icon);
         } catch (_) {}
       }
     })
@@ -38,8 +37,10 @@ self.addEventListener("fetch", (event) => {
       const cached = await caches.match(event.request);
       if (cached) return cached;
       if (event.request.mode === "navigate") {
-        return caches.match("./index.html");
+        const fallback = await caches.match("./index.html");
+        if (fallback) return fallback;
       }
+      return new Response("Offline", { status: 503, statusText: "Offline" });
     })
   );
 });
