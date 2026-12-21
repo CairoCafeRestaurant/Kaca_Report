@@ -1,4 +1,4 @@
-const CACHE_NAME = "kassa-uzs-v4";
+const CACHE_NAME = "kassa-uzs-v5";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
