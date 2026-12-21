@@ -1,4 +1,4 @@
-const CACHE_NAME = "kassa-uzs-v2";
+const CACHE_NAME = "kassa-uzs-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -34,6 +34,12 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request).catch(async () => {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      if (event.request.mode === "navigate") {
+        return caches.match("./index.html");
+      }
+    })
   );
 });

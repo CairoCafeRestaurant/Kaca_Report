@@ -40,10 +40,7 @@
     .lang-btn, .clear-btn, .install-btn {
       background: #334155; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px;
     }
-    .install-btn {
-      background: #0284c7;
-      display: none;
-    }
+    .install-btn { background: #0284c7; display: none; }
     .section {
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;
     }
@@ -58,10 +55,27 @@
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: #020617; color: var(--text); font-size: 15px;
     }
-    .denom-row { display: grid; grid-template-columns: 105px 1fr 115px; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .denom-label { font-size: 13px; font-weight: 600; }
-    .denom-row input { padding: 7px 9px; font-size: 14px; text-align: center; }
-    .denom-sub { font-size: 12px; color: var(--muted); text-align: end; }
+    .denom-row {
+      display: grid;
+      grid-template-columns: 96px 104px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .denom-label { font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .denom-row input {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 8px;
+      font-size: 16px;
+      text-align: center;
+    }
+    .denom-sub {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: end;
+      white-space: nowrap;
+    }
     .summary {
       background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
       padding: 12px; margin: 14px 0; font-size: 14px; line-height: 1.85;
@@ -85,7 +99,33 @@
       width: 100%; padding: 12px; border: 0; border-radius: 10px;
       background: var(--accent); color: #052e16; font-weight: 700; font-size: 15px; cursor: pointer;
     }
+    .submit:disabled { opacity: 0.65; cursor: not-allowed; }
     .msg { margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
+    .msg.ok { color: var(--accent); font-weight: 700; }
+    .msg.bad { color: var(--bad); font-weight: 700; }
+
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .card { padding: 14px; border-radius: 12px; }
+      .denom-row {
+        grid-template-columns: 1fr 112px;
+        grid-template-areas:
+          "label input"
+          "sub input";
+        gap: 4px 10px;
+        padding: 6px 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      }
+      .denom-label { grid-area: label; font-size: 14px; }
+      .denom-row input { grid-area: input; padding: 10px 8px; font-size: 16px; }
+      .denom-sub { grid-area: sub; text-align: start; font-size: 12px; }
+      .submit-row {
+        grid-template-columns: 112px 1fr;
+        gap: 8px;
+      }
+      .pin-inline { padding: 12px 8px; font-size: 15px; letter-spacing: 1px; }
+      .submit { font-size: 14px; padding: 12px 8px; }
+    }
   </style>
 </head>
 <body>
@@ -200,6 +240,8 @@
         statusLbl: "حالة المطابقة:", submit: "إرسال التقرير وحفظ الجرد",
         install: "تثبيت",
         pinInvalid: "رمز PIN يجب أن يتكون من 6 أحرف وأرقام.",
+        pinWrong: "رمز PIN غير صحيح ⚠️ لم يتم الإرسال.",
+        sendFailed: "تعذر إرسال التقرير ⚠️",
         match: "مطابق للصندوق ✅", surplus: "زيادة عن الصندوق 📈", shortage: "عجز عن الصندوق ⚠️",
         toggle: "RU / عربي", sending: "جاري الإرسال...", done: "تم إرسال التقرير وحفظه في Google Sheet ✅"
       },
@@ -217,6 +259,8 @@
         statusLbl: "Статус сверки:", submit: "Отправить отчет и сохранить",
         install: "Установить",
         pinInvalid: "PIN должен состоять из 6 букв и цифр.",
+        pinWrong: "Неверный PIN-код ⚠️ Отправка отклонена.",
+        sendFailed: "Ошибка отправки отчета ⚠️",
         match: "Совпадает с кассой ✅", surplus: "Излишек над кассой 📈", shortage: "Недостача к кассе ⚠️",
         toggle: "عربي / RU", sending: "Отправка...", done: "Отчет отправлен и сохранен в Google Sheet ✅"
       }
@@ -238,12 +282,18 @@
       denomTotal: document.getElementById("denomTotal"),
       variance: document.getElementById("variance"),
       statusText: document.getElementById("statusText"),
+      submitBtn: document.getElementById("btn-submit"),
       msg: document.getElementById("msg"),
       installBtn: document.getElementById("installBtn")
     };
 
     const fmt = (n) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n);
     const fmtUZS = (n) => `${fmt(n)} UZS`;
+
+    function setMsg(type, text) {
+      els.msg.className = type ? `msg ${type}` : "msg";
+      els.msg.textContent = text;
+    }
 
     function renderDenoms() {
       els.denomRows.innerHTML = "";
@@ -328,75 +378,3 @@
     document.getElementById("clearDenoms").addEventListener("click", () => {
       els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => inp.value = 0);
       calc();
-    });
-
-    [els.openingCash, els.posCash, els.posTerminal, els.posTransfers, els.cashExpenses, els.cashRefunds]
-      .forEach((inp) => inp.addEventListener("input", calc));
-
-    document.getElementById("shiftForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const t = i18n[lang];
-      const pin = els.pin.value.trim().toUpperCase();
-
-      if (!/^[A-Z0-9]{6}$/.test(pin)) {
-        els.msg.textContent = t.pinInvalid;
-        els.pin.focus();
-        return;
-      }
-
-      const m = calc();
-      const payload = {
-        pin,
-        cashier: els.cashier.value.trim(),
-        opening_cash: m.opening,
-        pos_cash: m.posCash,
-        pos_terminal: m.posTerminal,
-        pos_transfers: m.posTransfers,
-        cash_expenses: m.expenses,
-        cash_refunds: m.refunds,
-        denominations_total: m.denoms.total,
-        denominations_summary: m.denoms.summary,
-        notes: els.notes.value.trim() || "-"
-      };
-
-      els.msg.textContent = t.sending;
-      try {
-        await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        els.msg.textContent = t.done;
-        els.pin.value = "";
-      } catch (err) {
-        els.msg.textContent = "Error: " + err.message;
-      }
-    });
-
-    // دعم تثبيت PWA
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      els.installBtn.style.display = "inline-block";
-    });
-
-    els.installBtn.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      els.installBtn.style.display = "none";
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-
-    renderDenoms();
-    applyLang();
-  </script>
-</body>
-</html>
