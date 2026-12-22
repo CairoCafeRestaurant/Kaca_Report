@@ -80,6 +80,7 @@
       background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
       padding: 12px; margin: 14px 0; font-size: 14px; line-height: 1.85;
     }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .ok { color: var(--accent); font-weight: 700; }
     .warn { color: var(--warn); font-weight: 700; }
     .bad { color: var(--bad); font-weight: 700; }
@@ -131,7 +132,7 @@
 <body>
   <div class="card">
     <div class="top">
-      <h1 id="t-title">جرد الكاسا اليومي (UZS) / Касса</h1>
+      <h1 id="t-title">جرد النقدية اليومي  (UZS) / Касса</h1>
       <div class="actions-top">
         <button type="button" class="install-btn" id="installBtn">تثبيت</button>
         <button type="button" class="lang-btn" id="langToggle">RU / عربي</button>
@@ -154,11 +155,11 @@
       <div class="section">
         <div class="section-title" id="t-sec-pos">المبيعات اليومية POS (UZS)</div>
         <div class="field">
-          <label id="l-pos-cash">مبيعات POS كاش (UZS)</label>
+          <label id="l-pos-cash">مبيعات POS نقدا (UZS)</label>
           <input type="number" step="1" id="posCash" value="0" required />
         </div>
         <div class="field">
-          <label id="l-pos-terminal">مبيعات POS ترمنال (UZS)</label>
+          <label id="l-pos-terminal">مبيعات POS كي-نت (UZS)</label>
           <input type="number" step="1" id="posTerminal" value="0" required />
         </div>
         <div class="field">
@@ -168,20 +169,20 @@
       </div>
 
       <div class="section">
-        <div class="section-title" id="t-sec-cashflow">الحركات النقدية للصندوق (UZS)</div>
+        <div class="section-title" id="t-sec-cashflow">الحركات النقدية-اليومية للصندوق (UZS)</div>
         <div class="field">
-          <label id="l-expenses">(-) المصروفات المسحوبة نقداً (UZS)</label>
+          <label id="l-expenses">(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)</label>
           <input type="number" step="1" id="cashExpenses" value="0" required />
         </div>
         <div class="field">
-          <label id="l-refunds">(+) النقدية المسترجعة للكاسا (UZS)</label>
+          <label id="l-refunds">(+) النقدية المرتجعة للصندوق(UZS)</label>
           <input type="number" step="1" id="cashRefunds" value="0" required />
         </div>
       </div>
 
       <div class="section">
         <div class="section-title">
-          <span id="t-denom">حاسبة فئات السوم (UZS)</span>
+          <span id="t-denom">حاسبة فئات السوم (UZS)-يتم غضافة كافة الفئات   - </span>
           <button type="button" class="clear-btn" id="clearDenoms">تصفير</button>
         </div>
         <div id="denomRows"></div>
@@ -194,10 +195,11 @@
 
       <div class="summary">
         <div><span id="l-pos-total">إجمالي المبيعات اليومية (POS):</span> <strong id="posTotal">0 UZS</strong></div>
-        <div><span id="l-expected-lbl">إجمالي النقدية في الصندوق اليومي:</span> <strong id="expectedCash">0 UZS</strong></div>
+        <div><span id="l-expected-lbl">الرصيد النقدي في الصندوق:</span> <strong id="expectedCash">0 UZS</strong></div>
         <div><span id="l-denom-total">مجموع حاسبة الفئات (UZS):</span> <strong id="denomTotal">0 UZS</strong></div>
         <div><span id="l-var">الفرق (الفئات - الصندوق):</span> <strong id="variance">0 UZS</strong></div>
         <div><span id="l-status-lbl">حالة المطابقة:</span> <span id="statusText" class="ok">مطابق</span></div>
+        <div class="hint" id="l-formula-hint">الرصيد الدفتري = (رصيد أول الوردية + POS كاش + النقدية المسترجعة) - المصروفات المسحوبة</div>
       </div>
 
       <div class="submit-row">
@@ -220,24 +222,26 @@
 
   <script>
     // ضع رابط نشر Google Apps Script Web App هنا
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMmtujzKLcRU1sKoSEAH2KSG5caDNSlXrxbS74xgaMyFqupv5U9qla_l43wkLUC0aS/exec";
-    const DENOMS = [100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbys9TyEO2ys9oHtsOwiUVWmkFaPBvE_l4mDLaa0deUjz0D5eXedKEGd0HBMHQ5204jb/exec";
+    const DENOMS = [200000,100000, 50000, 20000, 10000, 5000, 2000, 1000];
     let lang = "ar";
     let deferredInstallPrompt = null;
 
     const i18n = {
       ar: {
-        dir: "rtl", title: "جرد الكاسا اليومي (UZS) / Касса",
+        dir: "rtl", title: "جرد النقدية اليومي  (UZS) / Касса",
         secBasic: "بيانات الوردية", cashier: "اسم الكاشير / الوردية",
         opening: "رصيد أول الوردية (النقد الموجود من قبل) (UZS)",
-        secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS كاش (UZS)",
-        posTerminal: "مبيعات POS ترمنال (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
-        secCashflow: "الحركات النقدية للصندوق (UZS)",
-        expenses: "(-) المصروفات المسحوبة نقداً (UZS)", refunds: "(+) النقدية المسترجعة للكاسا (UZS)",
-        denomTitle: "حاسبة فئات السوم (UZS)", clear: "تصفير", notes: "ملاحظات",
-        posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "إجمالي النقدية في الصندوق اليومي:",
+        secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS نقدا (UZS)",
+        posTerminal: "مبيعات POS كي-نت (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
+        secCashflow: "الحركات النقدية-اليومية للصندوق (UZS)",
+        expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المرتجعة للصندوق(UZS)",
+        denomTitle: "حاسبة فئات السوم (UZS)- إضافة كافة النقد", clear: "تصفير", notes: "ملاحظات",
+        posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "الرصيد النقدي في الصندوق:",
         denomTotalLbl: "مجموع حاسبة الفئات (UZS):", varLbl: "الفرق (الفئات - الصندوق):",
-        statusLbl: "حالة المطابقة:", submit: "إرسال التقرير وحفظ الجرد",
+        statusLbl: "حالة المطابقة:",
+        formulaHint: "الرصيد الدفتري = (رصيد أول الوردية + POS كاش + النقدية المسترجعة) - المصروفات المسحوبة",
+        submit: "إرسال التقرير وحفظ الجرد",
         install: "تثبيت",
         pinInvalid: "رمز PIN يجب أن يتكون من 6 أحرف وأرقام.",
         pinWrong: "رمز PIN غير صحيح ⚠️ لم يتم الإرسال.",
@@ -254,9 +258,11 @@
         secCashflow: "Движение наличных в кассе (UZS)",
         expenses: "(-) Расходы наличными (UZS)", refunds: "(+) Возврат наличных в кассу (UZS)",
         denomTitle: "Калькулятор купюр (UZS)", clear: "Очистить", notes: "Примечания",
-        posTotalLbl: "Итого продажи за день (POS):", expectedLbl: "Итого наличных в кассе за день:",
+        posTotalLbl: "Итого продажи за день (POS):", expectedLbl: "Учетный остаток в кассе:",
         denomTotalLbl: "Сумма купюр (UZS):", varLbl: "Разница (Купюры - Касса):",
-        statusLbl: "Статус сверки:", submit: "Отправить отчет и сохранить",
+        statusLbl: "Статус сверки:",
+        formulaHint: "Учетный остаток = (Остаток на начало + POS наличные + Возврат) - Расходы",
+        submit: "Отправить отчет и сохранить",
         install: "Установить",
         pinInvalid: "PIN должен состоять из 6 букв и цифр.",
         pinWrong: "Неверный PIN-код ⚠️ Отправка отклонена.",
@@ -336,7 +342,7 @@
       const refunds = Number(els.cashRefunds.value || 0);
 
       const posTotal = posCash + posTerminal + posTransfers;
-      const expected = opening - expenses + refunds;
+      const expected = opening + posCash - expenses + refunds;
       const denoms = getDenoms();
       const variance = denoms.total - expected;
 
@@ -365,6 +371,7 @@
         "t-denom": t.denomTitle, "clearDenoms": t.clear, "l-notes": t.notes,
         "l-pos-total": t.posTotalLbl, "l-expected-lbl": t.expectedLbl,
         "l-denom-total": t.denomTotalLbl, "l-var": t.varLbl, "l-status-lbl": t.statusLbl,
+        "l-formula-hint": t.formulaHint,
         "btn-submit": t.submit, "installBtn": t.install, "langToggle": t.toggle
       };
       Object.entries(map).forEach(([id, val]) => {
@@ -466,3 +473,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2]
