@@ -194,14 +194,14 @@
           <input type="number" step="1" id="cashExpenses" value="0" required />
         </div>
         <div class="field">
-          <label id="l-refunds">(+) النقدية المرتجعة للصندوق (UZS)</label>
+          <label id="l-refunds">(+) النقدية المسلمة للصندوق (UZS)</label>
           <input type="number" step="1" id="cashRefunds" value="0" required />
         </div>
       </div>
 
       <div class="section">
         <div class="section-title">
-          <span id="t-denom">حاسبة الفئات (السوم + الدولار مقوّم بالسوم)</span>
+          <span id="t-denom">حاسبة الفئات (السوم المدرج في رصيد الإفتتاح+ الدولار مقوّم بالسوم)</span>
           <button type="button" class="clear-btn" id="clearDenoms">تصفير</button>
         </div>
 
@@ -234,7 +234,7 @@
       <div class="section">
         <div class="section-title" id="t-sec-card">أرصدة البطاقات / العهدة خارج الدرج (UZS)</div>
         <div class="field">
-          <label id="l-card-balance">رصيد الكارتة / عهدة الموظفين (مثل بطاقة غزال)</label>
+          <label id="l-card-balance">رصيد الكارتة / عهدة الموظفين </label>
           <input type="number" min="0" step="1" id="cardBalance" value="0" />
         </div>
       </div>
@@ -291,12 +291,12 @@
         secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS نقدا (UZS)",
         posTerminal: "مبيعات POS كي-نت (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
         secCashflow: "الحركات النقدية اليومية للصندوق (UZS)",
-        expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المرتجعة للصندوق (UZS)",
-        denomTitle: "حاسبة الفئات (السوم + الدولار مقوّم بالسوم)", clear: "تصفير",
+        expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المسلمة للصندوق (UZS)",
+        denomTitle: "حاسبة الفئات (السوم المدرج في رصيد الإفتتاح+ الدولار مقوّم بالسوم)", clear: "تصفير",
         usdDenomsLbl: "فئات الدولار (100 و 50 فقط)", usdRawLbl: "إجمالي USD:",
         usdRate: "سعر الصرف اليومي (UZS)", usdUzsLbl: "قيمة فئات الدولار بالسوم (ضمن الفئات):",
         secCard: "أرصدة البطاقات / العهدة خارج الدرج (UZS)",
-        cardBalance: "رصيد الكارتة / عهدة الموظفين (مثل بطاقة غزال)",
+        cardBalance: "رصيد الكارتة / عهدة الموظفين ",
         notes: "ملاحظات",
         posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "الرصيد الدفتري (المتوقع في الصندوق):",
         denomTotalLbl: "مجموع الفئات (سوم + USD بالسوم):", usdSumLbl: "تفصيل الدولار المحسوب:",
