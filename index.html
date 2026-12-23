@@ -46,14 +46,31 @@
     }
     .section-title {
       font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .field { margin-bottom: 10px; }
     .field:last-child { margin-bottom: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
     input, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: #020617; color: var(--text); font-size: 15px;
+    }
+    .calc-pill {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .usd-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
     }
     .denom-row {
       display: grid;
@@ -78,8 +95,9 @@
     }
     .summary {
       background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
-      padding: 12px; margin: 14px 0; font-size: 14px; line-height: 1.85;
+      padding: 12px; margin: 14px 0; font-size: 14px; line-height: 1.9;
     }
+    .summary-row { display: flex; justify-content: space-between; gap: 8px; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .ok { color: var(--accent); font-weight: 700; }
     .warn { color: var(--warn); font-weight: 700; }
@@ -108,6 +126,7 @@
     @media (max-width: 480px) {
       body { padding: 10px; }
       .card { padding: 14px; border-radius: 12px; }
+      .grid-2 { grid-template-columns: 1fr; gap: 8px; }
       .denom-row {
         grid-template-columns: 1fr 112px;
         grid-template-areas:
@@ -132,7 +151,7 @@
 <body>
   <div class="card">
     <div class="top">
-      <h1 id="t-title">جرد النقدية اليومي  (UZS) / Касса</h1>
+      <h1 id="t-title">جرد النقدية اليومي (UZS) / Касса</h1>
       <div class="actions-top">
         <button type="button" class="install-btn" id="installBtn">تثبيت</button>
         <button type="button" class="lang-btn" id="langToggle">RU / عربي</button>
@@ -169,23 +188,55 @@
       </div>
 
       <div class="section">
-        <div class="section-title" id="t-sec-cashflow">الحركات النقدية-اليومية للصندوق (UZS)</div>
+        <div class="section-title" id="t-sec-cashflow">الحركات النقدية اليومية للصندوق (UZS)</div>
         <div class="field">
           <label id="l-expenses">(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)</label>
           <input type="number" step="1" id="cashExpenses" value="0" required />
         </div>
         <div class="field">
-          <label id="l-refunds">(+) النقدية المرتجعة للصندوق(UZS)</label>
+          <label id="l-refunds">(+) النقدية المسلمه للصندوق (UZS)</label>
           <input type="number" step="1" id="cashRefunds" value="0" required />
         </div>
       </div>
 
       <div class="section">
         <div class="section-title">
-          <span id="t-denom">حاسبة فئات السوم (UZS)-يتم غضافة كافة الفئات   - </span>
+          <span id="t-denom">حاسبة الفئات (السوم + الدولار مقوّم بالسوم)</span>
           <button type="button" class="clear-btn" id="clearDenoms">تصفير</button>
         </div>
+
         <div id="denomRows"></div>
+
+        <div class="usd-box">
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <div class="field" style="margin-bottom: 0;">
+              <label id="t-usd-denoms-lbl">فئات الدولار (100 و 50 فقط)</label>
+              <div class="calc-pill">
+                <span id="l-usd-raw-lbl">إجمالي USD:</span>
+                <strong id="usdRawTotal">0 USD</strong>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label id="l-usd-rate">سعر الصرف اليومي (UZS)</label>
+              <input type="number" min="0" step="1" id="usdRate" value="12000" />
+            </div>
+          </div>
+
+          <div id="usdDenomRows"></div>
+
+          <div class="calc-pill">
+            <span id="l-usd-uzs-lbl">قيمة فئات الدولار بالسوم (ضمن الفئات):</span>
+            <strong id="usdValueUzs">0 UZS</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title" id="t-sec-card">أرصدة البطاقات / العهدة خارج الدرج (UZS)</div>
+        <div class="field">
+          <label id="l-card-balance">رصيد الكارتة / عهدة الموظفين </label>
+          <input type="number" min="0" step="1" id="cardBalance" value="0" />
+        </div>
       </div>
 
       <div class="field">
@@ -194,12 +245,17 @@
       </div>
 
       <div class="summary">
-        <div><span id="l-pos-total">إجمالي المبيعات اليومية (POS):</span> <strong id="posTotal">0 UZS</strong></div>
-        <div><span id="l-expected-lbl">الرصيد النقدي في الصندوق:</span> <strong id="expectedCash">0 UZS</strong></div>
-        <div><span id="l-denom-total">مجموع حاسبة الفئات (UZS):</span> <strong id="denomTotal">0 UZS</strong></div>
-        <div><span id="l-var">الفرق (الفئات - الصندوق):</span> <strong id="variance">0 UZS</strong></div>
-        <div><span id="l-status-lbl">حالة المطابقة:</span> <span id="statusText" class="ok">مطابق</span></div>
-        <div class="hint" id="l-formula-hint">الرصيد الدفتري = (رصيد أول الوردية + POS كاش + النقدية المسترجعة) - المصروفات المسحوبة</div>
+        <div class="summary-row"><span id="l-pos-total">إجمالي المبيعات اليومية (POS):</span> <strong id="posTotal">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-expected-lbl">الرصيد الدفتري (المتوقع في الصندوق):</span> <strong id="expectedCash">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-denom-total">مجموع الفئات (سوم + USD بالسوم):</span> <strong id="denomTotal">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-usd-sum-lbl">تفصيل الدولار المحسوب:</span> <strong id="summaryUsdUzs">0 UZS (0 USD)</strong></div>
+        <div class="summary-row"><span id="l-card-sum-lbl">رصيد الكارتة / العهدة:</span> <strong id="summaryCardBalance">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-actual-total-lbl">إجمالي الجرد الفعلي الكلي:</span> <strong id="actualTotal">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-var">الفرق (الفعلي - الدفتري):</span> <strong id="variance">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-status-lbl">حالة المطابقة:</span> <span id="statusText" class="ok">مطابق</span></div>
+        <div class="hint" id="l-formula-hint">
+          الرصيد الدفتري = (رصيد أول الوردية + POS كاش + قيمة فئات الدولار بالسوم + النقدية المسلمة) - المصروفات المسحوبة
+        </div>
       </div>
 
       <div class="submit-row">
@@ -221,33 +277,40 @@
   </div>
 
   <script>
-    // ضع رابط نشر Google Apps Script Web App هنا
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbys9TyEO2ys9oHtsOwiUVWmkFaPBvE_l4mDLaa0deUjz0D5eXedKEGd0HBMHQ5204jb/exec";
-    const DENOMS = [200000,100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKLvLYWNC0BmLAykQ6J6AYzahC28GFOdWtRELzCJsGfun_7ViBWw9J-cXVJBHr5pig/exec";
+    const DENOMS = [200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    const USD_DENOMS = [100, 50];
     let lang = "ar";
     let deferredInstallPrompt = null;
 
     const i18n = {
       ar: {
-        dir: "rtl", title: "جرد النقدية اليومي  (UZS) / Касса",
+        dir: "rtl", title: "جرد النقدية اليومي (UZS) / Касса",
         secBasic: "بيانات الوردية", cashier: "اسم الكاشير / الوردية",
         opening: "رصيد أول الوردية (النقد الموجود من قبل) (UZS)",
         secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS نقدا (UZS)",
         posTerminal: "مبيعات POS كي-نت (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
-        secCashflow: "الحركات النقدية-اليومية للصندوق (UZS)",
-        expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المرتجعة للصندوق(UZS)",
-        denomTitle: "حاسبة فئات السوم (UZS)- إضافة كافة النقد", clear: "تصفير", notes: "ملاحظات",
-        posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "الرصيد النقدي في الصندوق:",
-        denomTotalLbl: "مجموع حاسبة الفئات (UZS):", varLbl: "الفرق (الفئات - الصندوق):",
-        statusLbl: "حالة المطابقة:",
-        formulaHint: "الرصيد الدفتري = (رصيد أول الوردية + POS كاش + النقدية المسترجعة) - المصروفات المسحوبة",
+        secCashflow: "الحركات النقدية اليومية للصندوق (UZS)",
+        expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المسلمه للصندوق (UZS)",
+        denomTitle: "حاسبة الفئات (السوم + الدولار مقوّم بالسوم)", clear: "تصفير",
+        usdDenomsLbl: "فئات الدولار (100 و 50 فقط)", usdRawLbl: "إجمالي USD:",
+        usdRate: "سعر الصرف اليومي (UZS)", usdUzsLbl: "قيمة فئات الدولار بالسوم (ضمن الفئات):",
+        secCard: "أرصدة البطاقات / العهدة خارج الدرج (UZS)",
+        cardBalance: "رصيد الكارتة / عهدة الموظفين ",
+        notes: "ملاحظات",
+        posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "الرصيد الدفتري (المتوقع في الصندوق):",
+        denomTotalLbl: "مجموع الفئات (سوم + USD بالسوم):", usdSumLbl: "تفصيل الدولار المحسوب:",
+        cardSumLbl: "رصيد الكارتة / العهدة:", actualTotalLbl: "إجمالي الجرد الفعلي الكلي:",
+        varLbl: "الفرق (الفعلي - الدفتري):", statusLbl: "حالة المطابقة:",
+        formulaHint: "الرصيد الدفتري = (رصيد أول الوردية + POS كاش + قيمة فئات الدولار بالسوم + النقدية المسلمة) - المصروفات المسحوبة",
         submit: "إرسال التقرير وحفظ الجرد",
         install: "تثبيت",
         pinInvalid: "رمز PIN يجب أن يتكون من 6 أحرف وأرقام.",
         pinWrong: "رمز PIN غير صحيح ⚠️ لم يتم الإرسال.",
         sendFailed: "تعذر إرسال التقرير ⚠️",
-        match: "مطابق للصندوق ✅", surplus: "زيادة عن الصندوق 📈", shortage: "عجز عن الصندوق ⚠️",
-        toggle: "RU / عربي", sending: "جاري الإرسال...", done: "تم إرسال التقرير وحفظه في Google Sheet ✅"
+        match: "مطابق ✅", surplus: "زيادة 📈", shortage: "عجز ⚠️",
+        toggle: "RU / عربي", sending: "جاري الإرسال...", done: "تم إرسال التقرير وحفظه في Google Sheet ✅",
+        autoOpening: "تم جلب رصيد أول الوردية تلقائياً من آخر جرد"
       },
       ru: {
         dir: "ltr", title: "Закрытие кассы (UZS) / جرد الكاسا",
@@ -257,18 +320,25 @@
         posTerminal: "POS терминал (UZS)", posTransfers: "POS переводы (UZS)",
         secCashflow: "Движение наличных в кассе (UZS)",
         expenses: "(-) Расходы наличными (UZS)", refunds: "(+) Возврат наличных в кассу (UZS)",
-        denomTitle: "Калькулятор купюр (UZS)", clear: "Очистить", notes: "Примечания",
+        denomTitle: "Калькулятор купюр (СУМ + USD в сумах)", clear: "Очистить",
+        usdDenomsLbl: "Купюры USD (только 100 и 50)", usdRawLbl: "Итого USD:",
+        usdRate: "Курс дня (UZS)", usdUzsLbl: "USD в сумах (в составе купюр):",
+        secCard: "Баланс карт / Подотчет вне кассы (UZS)",
+        cardBalance: "Баланс карты / подотчет (напр. карта Газаль)",
+        notes: "Примечания",
         posTotalLbl: "Итого продажи за день (POS):", expectedLbl: "Учетный остаток в кассе:",
-        denomTotalLbl: "Сумма купюр (UZS):", varLbl: "Разница (Купюры - Касса):",
-        statusLbl: "Статус сверки:",
-        formulaHint: "Учетный остаток = (Остаток на начало + POS наличные + Возврат) - Расходы",
+        denomTotalLbl: "Сумма купюр (СУМ + USD):", usdSumLbl: "Расчет USD:",
+        cardSumLbl: "Баланс карты / подотчет:", actualTotalLbl: "Итого фактический подсчет:",
+        varLbl: "Разница (Факт - Учет):", statusLbl: "Статус сверки:",
+        formulaHint: "Учетный остаток = (Начало + POS нал + USD в сумах + Возврат) - Расходы",
         submit: "Отправить отчет и сохранить",
         install: "Установить",
         pinInvalid: "PIN должен состоять из 6 букв и цифр.",
         pinWrong: "Неверный PIN-код ⚠️ Отправка отклонена.",
         sendFailed: "Ошибка отправки отчета ⚠️",
-        match: "Совпадает с кассой ✅", surplus: "Излишек над кассой 📈", shortage: "Недостача к кассе ⚠️",
-        toggle: "عربي / RU", sending: "Отправка...", done: "Отчет отправлен и сохранен в Google Sheet ✅"
+        match: "Совпадает ✅", surplus: "Излишек 📈", shortage: "Недостача ⚠️",
+        toggle: "عربي / RU", sending: "Отправка...", done: "Отчет отправлен и сохранен в Google Sheet ✅",
+        autoOpening: "Остаток на начало смены подставлен автоматически"
       }
     };
 
@@ -281,11 +351,19 @@
       posTransfers: document.getElementById("posTransfers"),
       cashExpenses: document.getElementById("cashExpenses"),
       cashRefunds: document.getElementById("cashRefunds"),
+      usdRate: document.getElementById("usdRate"),
+      usdRawTotal: document.getElementById("usdRawTotal"),
+      usdValueUzs: document.getElementById("usdValueUzs"),
+      cardBalance: document.getElementById("cardBalance"),
       notes: document.getElementById("notes"),
       denomRows: document.getElementById("denomRows"),
+      usdDenomRows: document.getElementById("usdDenomRows"),
       posTotal: document.getElementById("posTotal"),
       expectedCash: document.getElementById("expectedCash"),
       denomTotal: document.getElementById("denomTotal"),
+      summaryUsdUzs: document.getElementById("summaryUsdUzs"),
+      summaryCardBalance: document.getElementById("summaryCardBalance"),
+      actualTotal: document.getElementById("actualTotal"),
       variance: document.getElementById("variance"),
       statusText: document.getElementById("statusText"),
       submitBtn: document.getElementById("btn-submit"),
@@ -302,34 +380,77 @@
     }
 
     function renderDenoms() {
-      if (!els.denomRows) return;
-      els.denomRows.innerHTML = "";
-      DENOMS.forEach((d) => {
-        const row = document.createElement("div");
-        row.className = "denom-row";
-        row.innerHTML = `
-          <span class="denom-label">${fmt(d)}</span>
-          <input type="number" min="0" step="1" value="0" data-denom="${d}" />
-          <span class="denom-sub" id="sub-${d}">0 UZS</span>
-        `;
-        els.denomRows.appendChild(row);
-      });
-      els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => inp.addEventListener("input", calc));
+      if (els.denomRows) {
+        els.denomRows.innerHTML = "";
+        DENOMS.forEach((d) => {
+          const row = document.createElement("div");
+          row.className = "denom-row";
+          row.innerHTML = `
+            <span class="denom-label">${fmt(d)}</span>
+            <input type="number" min="0" step="1" value="0" data-denom="${d}" />
+            <span class="denom-sub" id="sub-${d}">0 UZS</span>
+          `;
+          els.denomRows.appendChild(row);
+        });
+        els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => inp.addEventListener("input", calc));
+      }
+
+      if (els.usdDenomRows) {
+        els.usdDenomRows.innerHTML = "";
+        USD_DENOMS.forEach((d) => {
+          const row = document.createElement("div");
+          row.className = "denom-row";
+          row.innerHTML = `
+            <span class="denom-label">$${fmt(d)}</span>
+            <input type="number" min="0" step="1" value="0" data-usd-denom="${d}" />
+            <span class="denom-sub" id="usd-sub-${d}">0 UZS</span>
+          `;
+          els.usdDenomRows.appendChild(row);
+        });
+        els.usdDenomRows.querySelectorAll("input[data-usd-denom]").forEach((inp) => inp.addEventListener("input", calc));
+      }
     }
 
-    function getDenoms() {
-      const parts = [];
-      let total = 0;
+    function getDenoms(usdRate) {
+      const uzsParts = [];
+      let uzsTotal = 0;
       DENOMS.forEach((d) => {
         const inp = els.denomRows ? els.denomRows.querySelector(`input[data-denom="${d}"]`) : null;
         const count = Math.max(0, Math.floor(Number(inp?.value || 0)));
         const sub = count * d;
-        total += sub;
-        if (count > 0) parts.push(`${fmt(d)}×${count}`);
+        uzsTotal += sub;
+        if (count > 0) uzsParts.push(`${fmt(d)}×${count}`);
         const el = document.getElementById(`sub-${d}`);
         if (el) el.textContent = fmtUZS(sub);
       });
-      return { total, summary: parts.length ? parts.join(" | ") : "-" };
+
+      const usdParts = [];
+      let usdRawTotal = 0;
+      let usdValueUzs = 0;
+      USD_DENOMS.forEach((d) => {
+        const inp = els.usdDenomRows ? els.usdDenomRows.querySelector(`input[data-usd-denom="${d}"]`) : null;
+        const count = Math.max(0, Math.floor(Number(inp?.value || 0)));
+        const rawSub = count * d;
+        const uzsSub = Math.round(rawSub * usdRate);
+        usdRawTotal += rawSub;
+        usdValueUzs += uzsSub;
+        if (count > 0) usdParts.push(`$${fmt(d)}×${count}`);
+        const el = document.getElementById(`usd-sub-${d}`);
+        if (el) el.textContent = fmtUZS(uzsSub);
+      });
+
+      const combinedTotal = uzsTotal + usdValueUzs;
+      const summaryParts = [];
+      if (uzsParts.length) summaryParts.push(uzsParts.join(" | "));
+      if (usdParts.length) summaryParts.push(`USD: ${usdParts.join(" | ")} (×${fmt(usdRate)} = ${fmtUZS(usdValueUzs)})`);
+
+      return {
+        uzsTotal,
+        usdRawTotal,
+        usdValueUzs,
+        total: combinedTotal,
+        summary: summaryParts.length ? summaryParts.join(" || ") : "-"
+      };
     }
 
     function calc() {
@@ -341,22 +462,44 @@
       const expenses = Number(els.cashExpenses.value || 0);
       const refunds = Number(els.cashRefunds.value || 0);
 
-      const posTotal = posCash + posTerminal + posTransfers;
-      const expected = opening + posCash - expenses + refunds;
-      const denoms = getDenoms();
-      const variance = denoms.total - expected;
+      const usdRate = Math.max(0, Number(els.usdRate.value || 0));
+      const cardBalance = Number(els.cardBalance.value || 0);
 
+      const posTotal = posCash + posTerminal + posTransfers;
+      const denoms = getDenoms(usdRate);
+
+      const expected = opening + posCash + denoms.usdValueUzs + refunds - expenses;
+      const actualTotal = denoms.total + cardBalance;
+      const variance = actualTotal - expected;
+
+      els.usdRawTotal.textContent = `${fmt(denoms.usdRawTotal)} USD`;
+      els.usdValueUzs.textContent = fmtUZS(denoms.usdValueUzs);
       els.posTotal.textContent = fmtUZS(posTotal);
       els.expectedCash.textContent = fmtUZS(expected);
       els.denomTotal.textContent = fmtUZS(denoms.total);
+      els.summaryUsdUzs.textContent = `${fmtUZS(denoms.usdValueUzs)} (${fmt(denoms.usdRawTotal)} USD)`;
+      els.summaryCardBalance.textContent = fmtUZS(cardBalance);
+      els.actualTotal.textContent = fmtUZS(actualTotal);
       els.variance.textContent = (variance > 0 ? "+" : "") + fmtUZS(variance);
       els.statusText.className = "";
 
-      if (variance < 0) { els.statusText.textContent = `${t.shortage} (${fmtUZS(variance)})`; els.statusText.classList.add("bad"); }
-      else if (variance > 0) { els.statusText.textContent = `${t.surplus} (+${fmtUZS(variance)})`; els.statusText.classList.add("warn"); }
-      else { els.statusText.textContent = t.match; els.statusText.classList.add("ok"); }
+      if (variance < 0) {
+        els.statusText.textContent = `${t.shortage} (${fmtUZS(variance)})`;
+        els.statusText.classList.add("bad");
+      } else if (variance > 0) {
+        els.statusText.textContent = `${t.surplus} (+${fmtUZS(variance)})`;
+        els.statusText.classList.add("warn");
+      } else {
+        els.statusText.textContent = t.match;
+        els.statusText.classList.add("ok");
+      }
 
-      return { opening, posCash, posTerminal, posTransfers, posTotal, expenses, refunds, expected, denoms, variance };
+      return {
+        opening, posCash, posTerminal, posTransfers, posTotal,
+        expenses, refunds, expected, denoms,
+        usdAmount: denoms.usdRawTotal, usdRate, usdValueUzs: denoms.usdValueUzs,
+        cardBalance, actualTotal, variance
+      };
     }
 
     function applyLang() {
@@ -368,9 +511,15 @@
         "l-opening": t.opening, "t-sec-pos": t.secPos, "l-pos-cash": t.posCash,
         "l-pos-terminal": t.posTerminal, "l-pos-transfers": t.posTransfers,
         "t-sec-cashflow": t.secCashflow, "l-expenses": t.expenses, "l-refunds": t.refunds,
-        "t-denom": t.denomTitle, "clearDenoms": t.clear, "l-notes": t.notes,
+        "t-denom": t.denomTitle, "clearDenoms": t.clear,
+        "t-usd-denoms-lbl": t.usdDenomsLbl, "l-usd-raw-lbl": t.usdRawLbl,
+        "l-usd-rate": t.usdRate, "l-usd-uzs-lbl": t.usdUzsLbl,
+        "t-sec-card": t.secCard, "l-card-balance": t.cardBalance,
+        "l-notes": t.notes,
         "l-pos-total": t.posTotalLbl, "l-expected-lbl": t.expectedLbl,
-        "l-denom-total": t.denomTotalLbl, "l-var": t.varLbl, "l-status-lbl": t.statusLbl,
+        "l-denom-total": t.denomTotalLbl, "l-usd-sum-lbl": t.usdSumLbl,
+        "l-card-sum-lbl": t.cardSumLbl, "l-actual-total-lbl": t.actualTotalLbl,
+        "l-var": t.varLbl, "l-status-lbl": t.statusLbl,
         "l-formula-hint": t.formulaHint,
         "btn-submit": t.submit, "installBtn": t.install, "langToggle": t.toggle
       };
@@ -381,19 +530,40 @@
       calc();
     }
 
+    async function loadPreviousOpening() {
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=last_opening`, { method: "GET" });
+        const data = await res.json();
+        if (res.ok && data.ok && data.has_previous) {
+          if (document.activeElement !== els.openingCash && Number(els.openingCash.value || 0) === 0) {
+            els.openingCash.value = Math.round(Number(data.opening_cash || 0));
+            calc();
+          }
+          const dateSuffix = data.last_date ? ` (${data.last_date})` : "";
+          setMsg("", `${i18n[lang].autoOpening}${dateSuffix}`);
+        }
+      } catch (_) {}
+    }
+
     document.getElementById("langToggle").addEventListener("click", () => {
       lang = lang === "ar" ? "ru" : "ar";
       applyLang();
     });
 
     document.getElementById("clearDenoms").addEventListener("click", () => {
-      if (!els.denomRows) return;
-      els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => inp.value = 0);
+      if (els.denomRows) {
+        els.denomRows.querySelectorAll("input[data-denom]").forEach((inp) => (inp.value = 0));
+      }
+      if (els.usdDenomRows) {
+        els.usdDenomRows.querySelectorAll("input[data-usd-denom]").forEach((inp) => (inp.value = 0));
+      }
       calc();
     });
 
-    [els.openingCash, els.posCash, els.posTerminal, els.posTransfers, els.cashExpenses, els.cashRefunds]
-      .forEach((inp) => inp.addEventListener("input", calc));
+    [
+      els.openingCash, els.posCash, els.posTerminal, els.posTransfers,
+      els.cashExpenses, els.cashRefunds, els.usdRate, els.cardBalance
+    ].forEach((inp) => inp.addEventListener("input", calc));
 
     document.getElementById("shiftForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -418,6 +588,11 @@
         cash_refunds: m.refunds,
         denominations_total: m.denoms.total,
         denominations_summary: m.denoms.summary,
+        usd_amount: m.usdAmount,
+        usd_rate: m.usdRate,
+        usd_value_uzs: m.usdValueUzs,
+        card_balance: m.cardBalance,
+        actual_total: m.actualTotal,
         notes: els.notes.value.trim() || "-"
       };
 
@@ -440,6 +615,7 @@
 
         setMsg("ok", t.done);
         els.pin.value = "";
+        await loadPreviousOpening();
       } catch (err) {
         setMsg("bad", `Error: ${err.message}`);
       } finally {
@@ -447,7 +623,6 @@
       }
     });
 
-    // دعم تثبيت PWA
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -470,7 +645,7 @@
 
     renderDenoms();
     applyLang();
+    loadPreviousOpening();
   </script>
 </body>
 </html>
-```[Cairo_Cafe]
