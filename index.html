@@ -194,7 +194,7 @@
           <input type="number" step="1" id="cashExpenses" value="0" required />
         </div>
         <div class="field">
-          <label id="l-refunds">(+) النقدية المسلمه للصندوق (UZS)</label>
+          <label id="l-refunds">(+) النقدية المرتجعة للصندوق (UZS)</label>
           <input type="number" step="1" id="cashRefunds" value="0" required />
         </div>
       </div>
@@ -234,7 +234,7 @@
       <div class="section">
         <div class="section-title" id="t-sec-card">أرصدة البطاقات / العهدة خارج الدرج (UZS)</div>
         <div class="field">
-          <label id="l-card-balance">رصيد الكارتة / عهدة الموظفين </label>
+          <label id="l-card-balance">رصيد الكارتة / عهدة الموظفين (مثل بطاقة غزال)</label>
           <input type="number" min="0" step="1" id="cardBalance" value="0" />
         </div>
       </div>
@@ -249,12 +249,12 @@
         <div class="summary-row"><span id="l-expected-lbl">الرصيد الدفتري (المتوقع في الصندوق):</span> <strong id="expectedCash">0 UZS</strong></div>
         <div class="summary-row"><span id="l-denom-total">مجموع الفئات (سوم + USD بالسوم):</span> <strong id="denomTotal">0 UZS</strong></div>
         <div class="summary-row"><span id="l-usd-sum-lbl">تفصيل الدولار المحسوب:</span> <strong id="summaryUsdUzs">0 UZS (0 USD)</strong></div>
-        <div class="summary-row"><span id="l-card-sum-lbl">رصيد الكارتة / العهدة:</span> <strong id="summaryCardBalance">0 UZS</strong></div>
-        <div class="summary-row"><span id="l-actual-total-lbl">إجمالي الجرد الفعلي الكلي:</span> <strong id="actualTotal">0 UZS</strong></div>
-        <div class="summary-row"><span id="l-var">الفرق (الفعلي - الدفتري):</span> <strong id="variance">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-card-sum-lbl">رصيد الكارتة / العهدة (خارج الفرق):</span> <strong id="summaryCardBalance">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-actual-total-lbl">إجمالي الجرد الفعلي الكلي (مع الكارتة):</span> <strong id="actualTotal">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-var">الفرق (النقد الفعلي - الدفتري):</span> <strong id="variance">0 UZS</strong></div>
         <div class="summary-row"><span id="l-status-lbl">حالة المطابقة:</span> <span id="statusText" class="ok">مطابق</span></div>
         <div class="hint" id="l-formula-hint">
-          الرصيد الدفتري = (رصيد أول الوردية + POS كاش + قيمة فئات الدولار بالسوم + النقدية المسلمة) - المصروفات المسحوبة
+          الفرق = مجموع الفئات (النقد في اليد) - الرصيد الدفتري | الدفتري = (أول الوردية + POS كاش + USD بالسوم + المرتجع) - المصروفات
         </div>
       </div>
 
@@ -277,7 +277,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKLvLYWNC0BmLAykQ6J6AYzahC28GFOdWtRELzCJsGfun_7ViBWw9J-cXVJBHr5pig/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyhysahtCz-gVt1IeLGwEP2WaDqrQ5ppcvDtmRNcX2DE3SRz54ViU6UyMNWGnyueEft/exec";
     const DENOMS = [200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
     const USD_DENOMS = [100, 50];
     let lang = "ar";
@@ -291,18 +291,18 @@
         secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS نقدا (UZS)",
         posTerminal: "مبيعات POS كي-نت (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
         secCashflow: "الحركات النقدية اليومية للصندوق (UZS)",
-        expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المسلمه للصندوق (UZS)",
+        expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المرتجعة للصندوق (UZS)",
         denomTitle: "حاسبة الفئات (السوم + الدولار مقوّم بالسوم)", clear: "تصفير",
         usdDenomsLbl: "فئات الدولار (100 و 50 فقط)", usdRawLbl: "إجمالي USD:",
         usdRate: "سعر الصرف اليومي (UZS)", usdUzsLbl: "قيمة فئات الدولار بالسوم (ضمن الفئات):",
         secCard: "أرصدة البطاقات / العهدة خارج الدرج (UZS)",
-        cardBalance: "رصيد الكارتة / عهدة الموظفين ",
+        cardBalance: "رصيد الكارتة / عهدة الموظفين (مثل بطاقة غزال)",
         notes: "ملاحظات",
         posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "الرصيد الدفتري (المتوقع في الصندوق):",
         denomTotalLbl: "مجموع الفئات (سوم + USD بالسوم):", usdSumLbl: "تفصيل الدولار المحسوب:",
-        cardSumLbl: "رصيد الكارتة / العهدة:", actualTotalLbl: "إجمالي الجرد الفعلي الكلي:",
-        varLbl: "الفرق (الفعلي - الدفتري):", statusLbl: "حالة المطابقة:",
-        formulaHint: "الرصيد الدفتري = (رصيد أول الوردية + POS كاش + قيمة فئات الدولار بالسوم + النقدية المسلمة) - المصروفات المسحوبة",
+        cardSumLbl: "رصيد الكارتة / العهدة (خارج الفرق):", actualTotalLbl: "إجمالي الجرد الفعلي الكلي (مع الكارتة):",
+        varLbl: "الفرق (النقد الفعلي - الدفتري):", statusLbl: "حالة المطابقة:",
+        formulaHint: "الفرق = مجموع الفئات (النقد في اليد) - الرصيد الدفتري | الدفتري = (أول الوردية + POS كاش + USD بالسوم + المرتجع) - المصروفات",
         submit: "إرسال التقرير وحفظ الجرد",
         install: "تثبيت",
         pinInvalid: "رمز PIN يجب أن يتكون من 6 أحرف وأرقام.",
@@ -328,9 +328,9 @@
         notes: "Примечания",
         posTotalLbl: "Итого продажи за день (POS):", expectedLbl: "Учетный остаток в кассе:",
         denomTotalLbl: "Сумма купюр (СУМ + USD):", usdSumLbl: "Расчет USD:",
-        cardSumLbl: "Баланс карты / подотчет:", actualTotalLbl: "Итого фактический подсчет:",
-        varLbl: "Разница (Факт - Учет):", statusLbl: "Статус сверки:",
-        formulaHint: "Учетный остаток = (Начало + POS нал + USD в сумах + Возврат) - Расходы",
+        cardSumLbl: "Баланс карты (вне разницы):", actualTotalLbl: "Итого фактический подсчет (с картой):",
+        varLbl: "Разница (Наличные - Учет):", statusLbl: "Статус сверки:",
+        formulaHint: "Разница = Сумма купюр (наличные) - Учет | Учет = (Начало + POS нал + USD в сумах + Возврат) - Расходы",
         submit: "Отправить отчет и сохранить",
         install: "Установить",
         pinInvalid: "PIN должен состоять из 6 букв и цифр.",
@@ -470,7 +470,8 @@
 
       const expected = opening + posCash + denoms.usdValueUzs + refunds - expenses;
       const actualTotal = denoms.total + cardBalance;
-      const variance = actualTotal - expected;
+      // الفرق يقتصر على النقد الفعلي في اليد (مجموع الفئات) دون رصيد الكارتة
+      const variance = denoms.total - expected;
 
       els.usdRawTotal.textContent = `${fmt(denoms.usdRawTotal)} USD`;
       els.usdValueUzs.textContent = fmtUZS(denoms.usdValueUzs);
