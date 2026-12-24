@@ -52,18 +52,6 @@
       background: #334155; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px;
     }
     .install-btn { background: #0284c7; display: none; }
-    .prev-banner {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      font-size: 12.5px;
-      line-height: 1.7;
-      display: none;
-    }
-    .prev-banner-title { font-weight: 700; color: #e2e8f0; margin-bottom: 4px; }
-    .prev-line { display: flex; justify-content: space-between; gap: 8px; }
     .section {
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;
     }
@@ -192,52 +180,33 @@
       </div>
     </div>
 
-    <div class="prev-banner" id="prevBanner">
-      <div class="prev-banner-title" id="prevBannerTitle">مقارنة مع آخر إغلاق</div>
-      <div class="prev-line">
-        <span id="prevMetaLbl">آخر جرد:</span>
-        <strong id="prevMetaVal">-</strong>
-      </div>
-      <div class="prev-line">
-        <span id="prevOpeningCmpLbl">فرق الافتتاح (UZS):</span>
-        <strong id="prevOpeningCmpVal">-</strong>
-      </div>
-      <div class="prev-line">
-        <span id="prevUsdCmpLbl">مقارنة الدولار (USD):</span>
-        <strong id="prevUsdCmpVal">-</strong>
-      </div>
-      <div class="prev-line">
-        <span id="prevCardCmpLbl">متبقي الكارتة السابق:</span>
-        <strong id="prevCardCmpVal">-</strong>
-      </div>
-    </div>
-
     <form id="shiftForm">
       <div class="section">
         <div class="section-title" id="t-sec-basic">بيانات الوردية</div>
         <div class="field">
           <label id="l-cashier">اسم الكاشير / الوردية</label>
-          <input type="text" id="cashier" value="Ziad" readonly required />
+          <input type="text" id="cashier" readonly placeholder="PIN ↓" />
         </div>
         <div class="field">
           <label id="l-opening">رصيد أول الوردية (النقد الموجود من قبل) (UZS)</label>
-          <input type="number" step="1" id="openingCash" value="0" required />
+          <input type="number" min="0" step="1" id="openingCash" value="0" required />
         </div>
+<div class="field"><label>أول الوردية USD / Начало USD</label><input type="number" min="0" step="1" id="openingUsd" value="0" /></div>
       </div>
 
       <div class="section">
         <div class="section-title" id="t-sec-pos">المبيعات اليومية POS (UZS)</div>
         <div class="field">
           <label id="l-pos-cash">مبيعات POS نقدا (UZS)</label>
-          <input type="number" step="1" id="posCash" value="0" required />
+          <input type="number" min="0" step="1" id="posCash" value="0" required />
         </div>
         <div class="field">
-          <label id="l-pos-terminal">مبيعات POS كي-نت (UZS)</label>
-          <input type="number" step="1" id="posTerminal" value="0" required />
+          <label id="l-pos-terminal">مبيعات POS UzCard/Humo (UZS)</label>
+          <input type="number" min="0" step="1" id="posTerminal" value="0" required />
         </div>
         <div class="field">
           <label id="l-pos-transfers">مبيعات POS تحويلات (UZS)</label>
-          <input type="number" step="1" id="posTransfers" value="0" required />
+          <input type="number" min="0" step="1" id="posTransfers" value="0" required />
         </div>
       </div>
 
@@ -245,12 +214,14 @@
         <div class="section-title" id="t-sec-cashflow">الحركات النقدية اليومية للصندوق (UZS)</div>
         <div class="field">
           <label id="l-expenses">(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)</label>
-          <input type="number" step="1" id="cashExpenses" value="0" required />
+          <input type="number" min="0" step="1" id="cashExpenses" value="0" required />
         </div>
         <div class="field">
           <label id="l-refunds">(+) النقدية المسلمة للصندوق (UZS)</label>
-          <input type="number" step="1" id="cashRefunds" value="0" required />
+          <input type="number" min="0" step="1" id="cashRefunds" value="0" required />
         </div>
+<div class="field"><label>(+) دولار وارد اليوم / USD приход</label><input type="number" min="0" step="1" id="usdIn" value="0" /></div>
+<div class="field"><label>(-) دولار مسلّم أو مصروف / USD расход</label><input type="number" min="0" step="1" id="usdOut" value="0" /></div>
       </div>
 
       <div class="section">
@@ -339,25 +310,19 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyznYrxDE_gqTsLtyryiCOZ5eG7AGwFYpp2mIDVmJHJ4KmRv1cEPEle2MmtKHQsODiF/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIHJ87maYLmQEEityC8necdNz5feZFwQVhXuZnnNN3XdCtnwSppVLIQLHQjXjHPt1s/exec";
     const DENOMS = [200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
     const USD_DENOMS = [100, 50];
     let lang = "ar";
     let deferredInstallPrompt = null;
-    let previousShift = null;
 
     const i18n = {
       ar: {
         dir: "rtl", title: "جرد النقدية اليومي (UZS) / Касса",
-        prevTitle: "مقارنة مع آخر إغلاق",
-        prevMetaLbl: "آخر جرد:",
-        prevOpeningCmpLbl: "فرق الافتتاح (UZS):",
-        prevUsdCmpLbl: "مقارنة الدولار (USD):",
-        prevCardCmpLbl: "متبقي الكارتة السابق:",
         secBasic: "بيانات الوردية", cashier: "اسم الكاشير / الوردية",
         opening: "رصيد أول الوردية (النقد الموجود من قبل) (UZS)",
         secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS نقدا (UZS)",
-        posTerminal: "مبيعات POS كي-نت (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
+        posTerminal: "مبيعات POS UzCard/Humo (UZS)", posTransfers: "مبيعات POS تحويلات (UZS)",
         secCashflow: "الحركات النقدية اليومية للصندوق (UZS)",
         expenses: "(-) المصروفات المسحوبة خلال اليوم نقداً (UZS)", refunds: "(+) النقدية المسلمة للصندوق (UZS)",
         denomTitle: "حاسبة الفئات (السوم المدرج في رصيد الإفتتاح+ الدولار مقوّم بالسوم)", clear: "تصفير",
@@ -372,7 +337,7 @@
         denomTotalLbl: "مجموع الفئات (سوم + USD بالسوم):", usdSumLbl: "تفصيل الدولار المحسوب:",
         cardSumLbl: "المتبقي في رصيد كارته العهدة (مستقل):", actualTotalLbl: "إجمالي الجرد الفعلي الكلي (مع المتبقي):",
         varLbl: "الفرق (النقد الفعلي - الدفتري):", statusLbl: "حالة المطابقة:",
-        formulaHint: "الفرق = مجموع الفئات (النقد في اليد) - الرصيد الدفتري | الدفتري = (أول الوردية + POS كاش + USD بالسوم + المرتجع) - المصروفات | الكارتة مستقلة: المتبقي = رصيد الكارتة - مسحوبات الكارتة",
+        formulaHint: "السوم والدولار يُطابقان منفصلين: المتوقع = أول الوردية + الوارد - الخارج",
         submit: "إرسال التقرير وحفظ الجرد",
         install: "تثبيت",
         pinInvalid: "رمز PIN يجب أن يتكون من 6 أحرف وأرقام.",
@@ -380,16 +345,10 @@
         sendFailed: "تعذر إرسال التقرير ⚠️",
         match: "مطابق ✅", surplus: "زيادة 📈", shortage: "عجز ⚠️",
         toggle: "RU / عربي", sending: "جاري الإرسال...", done: "تم إرسال التقرير وحفظه في Google Sheet ✅",
-        autoOpening: "تم جلب رصيد أول الوردية تلقائياً من آخر جرد",
-        rateChanged: "تغير سعر الصرف"
+        autoOpening: "تم جلب رصيد أول الوردية تلقائياً من آخر جرد"
       },
       ru: {
         dir: "ltr", title: "Закрытие кассы (UZS) / جرد الكاسا",
-        prevTitle: "Сравнение с прошлым закрытием",
-        prevMetaLbl: "Последняя смена:",
-        prevOpeningCmpLbl: "Разница открытия (UZS):",
-        prevUsdCmpLbl: "Сравнение USD:",
-        prevCardCmpLbl: "Остаток карты (прошлый):",
         secBasic: "Данные смены", cashier: "Имя кассира / Смена",
         opening: "Остаток на начало смены (наличные) (UZS)",
         secPos: "Продажи за день POS (UZS)", posCash: "POS наличные (UZS)",
@@ -408,7 +367,7 @@
         denomTotalLbl: "Сумма купюр (СУМ + USD):", usdSumLbl: "Расчет USD:",
         cardSumLbl: "Остаток на карте подотчета (отдельно):", actualTotalLbl: "Итого фактический подсчет (с остатком):",
         varLbl: "Разница (Наличные - Учет):", statusLbl: "Статус сверки:",
-        formulaHint: "Разница = Сумма купюр (наличные) - Учет | Учет = (Начало + POS нал + USD в сумах + Возврат) - Расходы | Карта отдельно: Остаток = Баланс - Снятия",
+        formulaHint: "Сумы и USD сверяются отдельно: учет = начало + приход - расход",
         submit: "Отправить отчет и сохранить",
         install: "Установить",
         pinInvalid: "PIN должен состоять из 6 букв и цифр.",
@@ -416,18 +375,13 @@
         sendFailed: "Ошибка отправки отчета ⚠️",
         match: "Совпадает ✅", surplus: "Излишек 📈", shortage: "Недостача ⚠️",
         toggle: "عربي / RU", sending: "Отправка...", done: "Отчет отправлен и сохранен в Google Sheet ✅",
-        autoOpening: "Остаток на начало смены подставлен автоматически",
-        rateChanged: "Курс изменился"
+        autoOpening: "Остаток на начало смены подставлен автоматически"
       }
     };
 
     const els = {
-      prevBanner: document.getElementById("prevBanner"),
-      prevMetaVal: document.getElementById("prevMetaVal"),
-      prevOpeningCmpVal: document.getElementById("prevOpeningCmpVal"),
-      prevUsdCmpVal: document.getElementById("prevUsdCmpVal"),
-      prevCardCmpVal: document.getElementById("prevCardCmpVal"),
       cashier: document.getElementById("cashier"),
+      openingUsd: document.getElementById("openingUsd"), usdIn: document.getElementById("usdIn"), usdOut: document.getElementById("usdOut"),
       pin: document.getElementById("pin"),
       openingCash: document.getElementById("openingCash"),
       posCash: document.getElementById("posCash"),
@@ -463,38 +417,6 @@
     function setMsg(type, text) {
       els.msg.className = type ? `msg ${type}` : "msg";
       els.msg.textContent = text;
-    }
-
-    function updatePreviousComparison(currentOpening, currentUsd, currentRate) {
-      const t = i18n[lang];
-      if (!previousShift || !previousShift.has_previous) {
-        els.prevBanner.style.display = "none";
-        return;
-      }
-
-      els.prevBanner.style.display = "block";
-      const prevOpening = Number(previousShift.opening_cash || 0);
-      const prevUsd = Number(previousShift.last_usd_amount || 0);
-      const prevRate = Number(previousShift.last_usd_rate || 0);
-      const prevCardRem = Number(previousShift.last_card_remaining || 0);
-
-      const meta = [previousShift.last_date, previousShift.last_cashier].filter(Boolean).join(" • ") || "-";
-      els.prevMetaVal.textContent = meta;
-
-      const openDiff = currentOpening - prevOpening;
-      els.prevOpeningCmpVal.className = openDiff === 0 ? "ok" : "warn";
-      els.prevOpeningCmpVal.textContent = openDiff === 0
-        ? `${t.match} (${fmtUZS(prevOpening)})`
-        : `${openDiff > 0 ? "+" : ""}${fmtUZS(openDiff)} (من ${fmtUZS(prevOpening)})`;
-
-      const usdDiff = currentUsd - prevUsd;
-      const rateNote = (prevRate > 0 && currentRate !== prevRate) ? ` • ${t.rateChanged}: ${fmt(prevRate)}→${fmt(currentRate)}` : "";
-      els.prevUsdCmpVal.className = usdDiff === 0 ? "ok" : "warn";
-      els.prevUsdCmpVal.textContent = (usdDiff === 0
-        ? `${t.match} (${fmt(prevUsd)} USD)`
-        : `${usdDiff > 0 ? "+" : ""}${fmt(usdDiff)} USD (من ${fmt(prevUsd)})`) + rateNote;
-
-      els.prevCardCmpVal.textContent = fmtUZS(prevCardRem);
     }
 
     function renderDenoms() {
@@ -590,9 +512,10 @@
       const denoms = getDenoms(usdRate);
 
       // معادلة النقدية والفرق مستقلة تماماً عن مسحوبات الكارتة
-      const expected = opening + posCash + denoms.usdValueUzs + refunds - expenses;
+      const expected = opening + posCash + refunds - expenses;
+      const usdVar = denoms.usdRawTotal - (Number(els.openingUsd.value) + Number(els.usdIn.value) - Number(els.usdOut.value));
       const actualTotal = denoms.total + cardRemaining;
-      const variance = denoms.total - expected;
+      const variance = denoms.uzsTotal - expected;
 
       els.cardRemaining.value = fmtUZS(cardRemaining);
       els.usdRawTotal.textContent = `${fmt(denoms.usdRawTotal)} USD`;
@@ -606,18 +529,9 @@
       els.variance.textContent = (variance > 0 ? "+" : "") + fmtUZS(variance);
       els.statusText.className = "";
 
-      if (variance < 0) {
-        els.statusText.textContent = `${t.shortage} (${fmtUZS(variance)})`;
-        els.statusText.classList.add("bad");
-      } else if (variance > 0) {
-        els.statusText.textContent = `${t.surplus} (+${fmtUZS(variance)})`;
-        els.statusText.classList.add("warn");
-      } else {
-        els.statusText.textContent = t.match;
-        els.statusText.classList.add("ok");
-      }
-
-      updatePreviousComparison(opening, denoms.usdRawTotal, usdRate);
+      const word = (v) => v < 0 ? t.shortage : v > 0 ? t.surplus : t.match;
+      els.statusText.textContent = `UZS: ${word(variance)} ${fmt(variance)} | USD: ${word(usdVar)} ${fmt(usdVar)}`;
+      els.statusText.classList.add(variance < 0 || usdVar < 0 ? "bad" : variance || usdVar ? "warn" : "ok");
 
       return {
         opening, posCash, posTerminal, posTransfers, posTotal,
@@ -632,9 +546,7 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = t.dir;
       const map = {
-        "t-title": t.title, "prevBannerTitle": t.prevTitle, "prevMetaLbl": t.prevMetaLbl,
-        "prevOpeningCmpLbl": t.prevOpeningCmpLbl, "prevUsdCmpLbl": t.prevUsdCmpLbl, "prevCardCmpLbl": t.prevCardCmpLbl,
-        "t-sec-basic": t.secBasic, "l-cashier": t.cashier,
+        "t-title": t.title, "t-sec-basic": t.secBasic, "l-cashier": t.cashier,
         "l-opening": t.opening, "t-sec-pos": t.secPos, "l-pos-cash": t.posCash,
         "l-pos-terminal": t.posTerminal, "l-pos-transfers": t.posTransfers,
         "t-sec-cashflow": t.secCashflow, "l-expenses": t.expenses, "l-refunds": t.refunds,
@@ -658,41 +570,33 @@
       calc();
     }
 
+    const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    let requestId = newId();
+    const api = async (body) => (await fetch(APPS_SCRIPT_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body)
+    })).json();
+    const errText = (code) => ({ INVALID_PIN: i18n[lang].pinWrong, LOCKED: "🔒 15 min",
+      CARD_OVERDRAWN: "مسحوبات الكارتة أكبر من رصيدها / Снятия больше баланса",
+      BAD_RATE: "أدخل سعر الصرف / Укажите курс" }[code] || i18n[lang].sendFailed);
+
     async function loadPreviousOpening() {
+      const pin = els.pin.value.trim();
+      if (pin.length !== 6) return;
       try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=last_opening`, { method: "GET" });
-        const data = await res.json();
-        if (!res.ok || !data.ok || !data.has_previous) {
-          previousShift = null;
-          updatePreviousComparison(0, 0, 0);
-          return;
+        const d = await api({ action: "last", pin });
+        if (!d.ok) return setMsg("bad", errText(d.error));
+        els.cashier.value = d.user;
+        els.openingCash.readOnly = els.openingUsd.readOnly = d.has_previous;
+        if (d.has_previous) {
+          els.openingCash.value = d.opening_cash;
+          els.openingUsd.value = d.opening_usd;
+          if (!Number(els.cardBalance.value)) els.cardBalance.value = d.card;
+          setMsg("", `${i18n[lang].autoOpening} (${d.last_date})`);
         }
-
-        previousShift = data;
-
-        if (document.activeElement !== els.openingCash && Number(els.openingCash.value || 0) === 0) {
-          els.openingCash.value = Math.round(Number(data.opening_cash || 0));
-        }
-
-        if (Number(data.last_usd_rate || 0) > 0 && Number(els.usdRate.value || 0) === 12000) {
-          els.usdRate.value = Math.round(Number(data.last_usd_rate));
-        }
-
         calc();
-
-        const parts = [];
-        if (data.last_date) parts.push(data.last_date);
-        if (data.last_cashier) parts.push(data.last_cashier);
-        if (Number(data.last_usd_amount || 0) > 0) {
-          parts.push(`USD: ${fmt(Number(data.last_usd_amount))} @ ${fmt(Number(data.last_usd_rate || 0))}`);
-        }
-        if (Number(data.last_card_remaining || 0) > 0) {
-          parts.push(`الكارتة: ${fmtUZS(Number(data.last_card_remaining))}`);
-        }
-        const suffix = parts.length ? ` (${parts.join(" | ")})` : "";
-        setMsg("", `${i18n[lang].autoOpening}${suffix}`);
-      } catch (_) {}
+      } catch (_) { setMsg("bad", i18n[lang].sendFailed); }
     }
+    els.pin.addEventListener("change", loadPreviousOpening);
 
     document.getElementById("langToggle").addEventListener("click", () => {
       lang = lang === "ar" ? "ru" : "ar";
@@ -711,7 +615,7 @@
 
     [
       els.openingCash, els.posCash, els.posTerminal, els.posTransfers,
-      els.cashExpenses, els.cashRefunds, els.usdRate, els.cardBalance, els.cardWithdrawals
+      els.cashExpenses, els.cashRefunds, els.openingUsd, els.usdIn, els.usdOut, els.usdRate, els.cardBalance, els.cardWithdrawals
     ].forEach((inp) => inp.addEventListener("input", calc));
 
     document.getElementById("shiftForm").addEventListener("submit", async (e) => {
@@ -726,8 +630,11 @@
       }
 
       const m = calc();
+      const counts = (attr, key) => Object.fromEntries([...document.querySelectorAll(`input[${attr}]`)].map((i) => [i.dataset[key], Number(i.value || 0)]));
       const payload = {
-        pin,
+        action: "submit", request_id: requestId, pin,
+        uzs_counts: counts("data-denom", "denom"), usd_counts: counts("data-usd-denom", "usdDenom"),
+        opening_usd: Number(els.openingUsd.value), usd_in: Number(els.usdIn.value), usd_out: Number(els.usdOut.value),
         cashier: els.cashier.value.trim(),
         opening_cash: m.opening,
         pos_cash: m.posCash,
@@ -751,22 +658,12 @@
       setMsg("", t.sending);
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          setMsg("bad", data.error === "INVALID_PIN" ? t.pinWrong : t.sendFailed);
-          els.pin.focus();
-          return;
-        }
-
-        setMsg("ok", t.done);
-        els.pin.value = "";
-        await loadPreviousOpening();
+        const data = await api(payload);
+        if (!data.ok) return setMsg("bad", errText(data.error));
+        requestId = newId();
+        e.target.reset();
+        calc();
+        setMsg("ok", i18n[lang].done + (data.telegram === false ? " — ⚠️ Telegram ✗" : ""));
       } catch (err) {
         setMsg("bad", `Error: ${err.message}`);
       } finally {
@@ -796,7 +693,6 @@
 
     renderDenoms();
     applyLang();
-    loadPreviousOpening();
   </script>
 </body>
 </html>
