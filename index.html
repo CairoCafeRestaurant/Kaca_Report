@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>جرد الكاسا / Касса (UZS)</title>
 
-  <!-- إعدادات PWA -->
+  <!-- إعدادات PWA والأيقونات -->
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./icon-192.jpg" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="الكاسا UZS" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.jpg" />
 
   <style>
     :root {
@@ -23,6 +24,7 @@
       --warn: #f59e0b;
       --bad: #ef4444;
       --border: #334155;
+      --gold: #d4af37;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
@@ -35,8 +37,17 @@
       padding: 18px;
     }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
     h1 { font-size: 18px; margin: 0; }
-    .actions-top { display: flex; gap: 8px; align-items: center; }
+    .actions-top { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
     .lang-btn, .clear-btn, .install-btn {
       background: #334155; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px;
     }
@@ -55,6 +66,12 @@
     input, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: #020617; color: var(--text); font-size: 15px;
+    }
+    input[readonly] {
+      background: #111827;
+      color: #cbd5e1;
+      border-style: dashed;
+      cursor: not-allowed;
     }
     .calc-pill {
       padding: 9px 10px;
@@ -126,6 +143,8 @@
     @media (max-width: 480px) {
       body { padding: 10px; }
       .card { padding: 14px; border-radius: 12px; }
+      .brand-logo { width: 34px; height: 34px; }
+      h1 { font-size: 16px; }
       .grid-2 { grid-template-columns: 1fr; gap: 8px; }
       .denom-row {
         grid-template-columns: 1fr 112px;
@@ -151,7 +170,10 @@
 <body>
   <div class="card">
     <div class="top">
-      <h1 id="t-title">جرد النقدية اليومي (UZS) / Касса</h1>
+      <div class="brand">
+        <img src="./icon-192.jpg" alt="Cairo Kacca Logo" class="brand-logo" />
+        <h1 id="t-title">جرد النقدية اليومي (UZS) / Касса</h1>
+      </div>
       <div class="actions-top">
         <button type="button" class="install-btn" id="installBtn">تثبيت</button>
         <button type="button" class="lang-btn" id="langToggle">RU / عربي</button>
@@ -232,10 +254,18 @@
       </div>
 
       <div class="section">
-        <div class="section-title" id="t-sec-card">أرصدة البطاقات / العهدة خارج الدرج (UZS)</div>
+        <div class="section-title" id="t-sec-card">كارته العهدة (حساب مستقل خارج معادلة النقدية)</div>
         <div class="field">
-          <label id="l-card-balance">رصيد الكارتة / عهدة الموظفين </label>
+          <label id="l-card-balance">رصيد الكارتة / عهدة الموظفين (UZS)</label>
           <input type="number" min="0" step="1" id="cardBalance" value="0" />
+        </div>
+        <div class="field">
+          <label id="l-card-withdrawals">(-) مسحوبات من كارته العهدة (UZS)</label>
+          <input type="number" min="0" step="1" id="cardWithdrawals" value="0" />
+        </div>
+        <div class="field">
+          <label id="l-card-remaining">المتبقي في رصيد كارته العهدة (قراءة فقط)</label>
+          <input type="text" id="cardRemaining" value="0 UZS" readonly aria-readonly="true" />
         </div>
       </div>
 
@@ -249,12 +279,12 @@
         <div class="summary-row"><span id="l-expected-lbl">الرصيد الدفتري (المتوقع في الصندوق):</span> <strong id="expectedCash">0 UZS</strong></div>
         <div class="summary-row"><span id="l-denom-total">مجموع الفئات (سوم + USD بالسوم):</span> <strong id="denomTotal">0 UZS</strong></div>
         <div class="summary-row"><span id="l-usd-sum-lbl">تفصيل الدولار المحسوب:</span> <strong id="summaryUsdUzs">0 UZS (0 USD)</strong></div>
-        <div class="summary-row"><span id="l-card-sum-lbl">رصيد الكارتة / العهدة (خارج الفرق):</span> <strong id="summaryCardBalance">0 UZS</strong></div>
-        <div class="summary-row"><span id="l-actual-total-lbl">إجمالي الجرد الفعلي الكلي (مع الكارتة):</span> <strong id="actualTotal">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-card-sum-lbl">المتبقي في رصيد كارته العهدة (مستقل):</span> <strong id="summaryCardRemaining">0 UZS</strong></div>
+        <div class="summary-row"><span id="l-actual-total-lbl">إجمالي الجرد الفعلي الكلي (مع المتبقي):</span> <strong id="actualTotal">0 UZS</strong></div>
         <div class="summary-row"><span id="l-var">الفرق (النقد الفعلي - الدفتري):</span> <strong id="variance">0 UZS</strong></div>
         <div class="summary-row"><span id="l-status-lbl">حالة المطابقة:</span> <span id="statusText" class="ok">مطابق</span></div>
         <div class="hint" id="l-formula-hint">
-          الفرق = مجموع الفئات (النقد في اليد) - الرصيد الدفتري | الدفتري = (أول الوردية + POS كاش + USD بالسوم + المرتجع) - المصروفات
+          الفرق = مجموع الفئات (النقد في اليد) - الرصيد الدفتري | الدفتري = (أول الوردية + POS كاش + USD بالسوم + المرتجع) - المصروفات | الكارتة مستقلة: المتبقي = رصيد الكارتة - مسحوبات الكارتة
         </div>
       </div>
 
@@ -277,7 +307,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyhysahtCz-gVt1IeLGwEP2WaDqrQ5ppcvDtmRNcX2DE3SRz54ViU6UyMNWGnyueEft/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9jbWnpVYfqo3zabLF12jNls7LWweYj-jA5-SwKfz8yeQoIUWWBpWSC3u0oo9BnDY/exec";
     const DENOMS = [200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
     const USD_DENOMS = [100, 50];
     let lang = "ar";
@@ -295,14 +325,16 @@
         denomTitle: "حاسبة الفئات (السوم المدرج في رصيد الإفتتاح+ الدولار مقوّم بالسوم)", clear: "تصفير",
         usdDenomsLbl: "فئات الدولار (100 و 50 فقط)", usdRawLbl: "إجمالي USD:",
         usdRate: "سعر الصرف اليومي (UZS)", usdUzsLbl: "قيمة فئات الدولار بالسوم (ضمن الفئات):",
-        secCard: "أرصدة البطاقات / العهدة خارج الدرج (UZS)",
-        cardBalance: "رصيد الكارتة / عهدة الموظفين ",
+        secCard: "كارته العهدة (حساب مستقل خارج معادلة النقدية)",
+        cardBalance: "رصيد الكارتة / عهدة الموظفين (UZS)",
+        cardWithdrawals: "(-) مسحوبات من كارته العهدة (UZS)",
+        cardRemaining: "المتبقي في رصيد كارته العهدة (قراءة فقط)",
         notes: "ملاحظات",
         posTotalLbl: "إجمالي المبيعات اليومية (POS):", expectedLbl: "الرصيد الدفتري (المتوقع في الصندوق):",
         denomTotalLbl: "مجموع الفئات (سوم + USD بالسوم):", usdSumLbl: "تفصيل الدولار المحسوب:",
-        cardSumLbl: "رصيد الكارتة / العهدة (خارج الفرق):", actualTotalLbl: "إجمالي الجرد الفعلي الكلي (مع الكارتة):",
+        cardSumLbl: "المتبقي في رصيد كارته العهدة (مستقل):", actualTotalLbl: "إجمالي الجرد الفعلي الكلي (مع المتبقي):",
         varLbl: "الفرق (النقد الفعلي - الدفتري):", statusLbl: "حالة المطابقة:",
-        formulaHint: "الفرق = مجموع الفئات (النقد في اليد) - الرصيد الدفتري | الدفتري = (أول الوردية + POS كاش + USD بالسوم + المرتجع) - المصروفات",
+        formulaHint: "الفرق = مجموع الفئات (النقد في اليد) - الرصيد الدفتري | الدفتري = (أول الوردية + POS كاش + USD بالسوم + المرتجع) - المصروفات | الكارتة مستقلة: المتبقي = رصيد الكارتة - مسحوبات الكارتة",
         submit: "إرسال التقرير وحفظ الجرد",
         install: "تثبيت",
         pinInvalid: "رمز PIN يجب أن يتكون من 6 أحرف وأرقام.",
@@ -323,14 +355,16 @@
         denomTitle: "Калькулятор купюр (СУМ + USD в сумах)", clear: "Очистить",
         usdDenomsLbl: "Купюры USD (только 100 и 50)", usdRawLbl: "Итого USD:",
         usdRate: "Курс дня (UZS)", usdUzsLbl: "USD в сумах (в составе купюр):",
-        secCard: "Баланс карт / Подотчет вне кассы (UZS)",
-        cardBalance: "Баланс карты / подотчет (напр. карта Газаль)",
+        secCard: "Карта подотчета (отдельно от формулы наличных)",
+        cardBalance: "Баланс карты / подотчет (UZS)",
+        cardWithdrawals: "(-) Снятия с карты подотчета (UZS)",
+        cardRemaining: "Остаток на карте подотчета (только чтение)",
         notes: "Примечания",
         posTotalLbl: "Итого продажи за день (POS):", expectedLbl: "Учетный остаток в кассе:",
         denomTotalLbl: "Сумма купюр (СУМ + USD):", usdSumLbl: "Расчет USD:",
-        cardSumLbl: "Баланс карты (вне разницы):", actualTotalLbl: "Итого фактический подсчет (с картой):",
+        cardSumLbl: "Остаток на карте подотчета (отдельно):", actualTotalLbl: "Итого фактический подсчет (с остатком):",
         varLbl: "Разница (Наличные - Учет):", statusLbl: "Статус сверки:",
-        formulaHint: "Разница = Сумма купюр (наличные) - Учет | Учет = (Начало + POS нал + USD в сумах + Возврат) - Расходы",
+        formulaHint: "Разница = Сумма купюр (наличные) - Учет | Учет = (Начало + POS нал + USD в сумах + Возврат) - Расходы | Карта отдельно: Остаток = Баланс - Снятия",
         submit: "Отправить отчет и сохранить",
         install: "Установить",
         pinInvalid: "PIN должен состоять из 6 букв и цифр.",
@@ -355,6 +389,8 @@
       usdRawTotal: document.getElementById("usdRawTotal"),
       usdValueUzs: document.getElementById("usdValueUzs"),
       cardBalance: document.getElementById("cardBalance"),
+      cardWithdrawals: document.getElementById("cardWithdrawals"),
+      cardRemaining: document.getElementById("cardRemaining"),
       notes: document.getElementById("notes"),
       denomRows: document.getElementById("denomRows"),
       usdDenomRows: document.getElementById("usdDenomRows"),
@@ -362,7 +398,7 @@
       expectedCash: document.getElementById("expectedCash"),
       denomTotal: document.getElementById("denomTotal"),
       summaryUsdUzs: document.getElementById("summaryUsdUzs"),
-      summaryCardBalance: document.getElementById("summaryCardBalance"),
+      summaryCardRemaining: document.getElementById("summaryCardRemaining"),
       actualTotal: document.getElementById("actualTotal"),
       variance: document.getElementById("variance"),
       statusText: document.getElementById("statusText"),
@@ -463,23 +499,27 @@
       const refunds = Number(els.cashRefunds.value || 0);
 
       const usdRate = Math.max(0, Number(els.usdRate.value || 0));
-      const cardBalance = Number(els.cardBalance.value || 0);
+
+      const cardBalance = Math.max(0, Number(els.cardBalance.value || 0));
+      const cardWithdrawals = Math.max(0, Number(els.cardWithdrawals.value || 0));
+      const cardRemaining = Math.max(0, cardBalance - cardWithdrawals);
 
       const posTotal = posCash + posTerminal + posTransfers;
       const denoms = getDenoms(usdRate);
 
+      // معادلة النقدية والفرق مستقلة تماماً عن مسحوبات الكارتة
       const expected = opening + posCash + denoms.usdValueUzs + refunds - expenses;
-      const actualTotal = denoms.total + cardBalance;
-      // الفرق يقتصر على النقد الفعلي في اليد (مجموع الفئات) دون رصيد الكارتة
+      const actualTotal = denoms.total + cardRemaining;
       const variance = denoms.total - expected;
 
+      els.cardRemaining.value = fmtUZS(cardRemaining);
       els.usdRawTotal.textContent = `${fmt(denoms.usdRawTotal)} USD`;
       els.usdValueUzs.textContent = fmtUZS(denoms.usdValueUzs);
       els.posTotal.textContent = fmtUZS(posTotal);
       els.expectedCash.textContent = fmtUZS(expected);
       els.denomTotal.textContent = fmtUZS(denoms.total);
       els.summaryUsdUzs.textContent = `${fmtUZS(denoms.usdValueUzs)} (${fmt(denoms.usdRawTotal)} USD)`;
-      els.summaryCardBalance.textContent = fmtUZS(cardBalance);
+      els.summaryCardRemaining.textContent = fmtUZS(cardRemaining);
       els.actualTotal.textContent = fmtUZS(actualTotal);
       els.variance.textContent = (variance > 0 ? "+" : "") + fmtUZS(variance);
       els.statusText.className = "";
@@ -499,7 +539,7 @@
         opening, posCash, posTerminal, posTransfers, posTotal,
         expenses, refunds, expected, denoms,
         usdAmount: denoms.usdRawTotal, usdRate, usdValueUzs: denoms.usdValueUzs,
-        cardBalance, actualTotal, variance
+        cardBalance, cardWithdrawals, cardRemaining, actualTotal, variance
       };
     }
 
@@ -516,6 +556,7 @@
         "t-usd-denoms-lbl": t.usdDenomsLbl, "l-usd-raw-lbl": t.usdRawLbl,
         "l-usd-rate": t.usdRate, "l-usd-uzs-lbl": t.usdUzsLbl,
         "t-sec-card": t.secCard, "l-card-balance": t.cardBalance,
+        "l-card-withdrawals": t.cardWithdrawals, "l-card-remaining": t.cardRemaining,
         "l-notes": t.notes,
         "l-pos-total": t.posTotalLbl, "l-expected-lbl": t.expectedLbl,
         "l-denom-total": t.denomTotalLbl, "l-usd-sum-lbl": t.usdSumLbl,
@@ -563,7 +604,7 @@
 
     [
       els.openingCash, els.posCash, els.posTerminal, els.posTransfers,
-      els.cashExpenses, els.cashRefunds, els.usdRate, els.cardBalance
+      els.cashExpenses, els.cashRefunds, els.usdRate, els.cardBalance, els.cardWithdrawals
     ].forEach((inp) => inp.addEventListener("input", calc));
 
     document.getElementById("shiftForm").addEventListener("submit", async (e) => {
@@ -593,6 +634,8 @@
         usd_rate: m.usdRate,
         usd_value_uzs: m.usdValueUzs,
         card_balance: m.cardBalance,
+        card_withdrawals: m.cardWithdrawals,
+        card_remaining: m.cardRemaining,
         actual_total: m.actualTotal,
         notes: els.notes.value.trim() || "-"
       };
