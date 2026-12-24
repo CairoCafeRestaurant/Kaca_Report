@@ -1,5 +1,5 @@
-const CACHE_NAME = "kassa-uzs-v10";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "kassa-uzs-v11";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.jpg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -7,11 +7,6 @@ self.addEventListener("install", (event) => {
       for (const asset of ASSETS) {
         try {
           await cache.add(asset);
-        } catch (_) {}
-      }
-      for (const icon of ["./icon-192.png", "./icon-512.png"]) {
-        try {
-          await cache.add(icon);
         } catch (_) {}
       }
     })
