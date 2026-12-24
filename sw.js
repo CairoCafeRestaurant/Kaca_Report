@@ -1,4 +1,4 @@
-const CACHE_NAME = "kassa-uzs-v14";
+const CACHE_NAME = "kassa-uzs-v15";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.jpg"];
 
 self.addEventListener("install", (event) => {
@@ -26,9 +26,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(event.request).catch(async () => {
+    fetch(event.request).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)); }
+      return res;
+    }).catch(async () => {
       const cached = await caches.match(event.request);
       if (cached) return cached;
       if (event.request.mode === "navigate") {
