@@ -184,6 +184,21 @@
       <div class="section">
         <div class="section-title" id="t-sec-basic">بيانات الوردية</div>
         <div class="field">
+          <label>PIN — اكتبه أولاً لجلب رصيد آخر إغلاق / Введите PIN</label>
+        <input
+          type="password"
+          id="pin"
+          class="pin-inline"
+          inputmode="text"
+          maxlength="6"
+          pattern="[A-Za-z0-9]{6}"
+          placeholder="PIN (6)"
+          aria-label="PIN"
+          required
+        />
+          <div class="msg" id="msg"></div>
+        </div>
+        <div class="field">
           <label id="l-cashier">اسم الكاشير / الوردية</label>
           <input type="text" id="cashier" readonly placeholder="PIN ↓" />
         </div>
@@ -291,21 +306,10 @@
         </div>
       </div>
 
-      <div class="submit-row">
-        <input
-          type="password"
-          id="pin"
-          class="pin-inline"
-          inputmode="text"
-          maxlength="6"
-          pattern="[A-Za-z0-9]{6}"
-          placeholder="PIN (6)"
-          aria-label="PIN"
-          required
-        />
+      <div class="submit-row" style="grid-template-columns:1fr">
         <button type="submit" class="submit" id="btn-submit">إرسال التقرير وحفظ الجرد</button>
       </div>
-      <div class="msg" id="msg"></div>
+      
     </form>
   </div>
 
@@ -417,6 +421,7 @@
     function setMsg(type, text) {
       els.msg.className = type ? `msg ${type}` : "msg";
       els.msg.textContent = text;
+      if (text) els.msg.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
     function renderDenoms() {
@@ -585,6 +590,7 @@
       try {
         const d = await api({ action: "last", pin });
         if (!d.ok) return setMsg("bad", errText(d.error));
+        if (!d.has_previous) setMsg("", "لا يوجد إغلاق سابق: أدخل الرصيد يدوياً هذه المرة / Нет предыдущей смены");
         els.cashier.value = d.user;
         els.openingCash.readOnly = els.openingUsd.readOnly = d.has_previous;
         if (d.has_previous) {
@@ -596,7 +602,7 @@
         calc();
       } catch (_) { setMsg("bad", i18n[lang].sendFailed); }
     }
-    els.pin.addEventListener("change", loadPreviousOpening);
+    els.pin.addEventListener("input", loadPreviousOpening);
 
     document.getElementById("langToggle").addEventListener("click", () => {
       lang = lang === "ar" ? "ru" : "ar";
