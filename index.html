@@ -52,6 +52,18 @@
       background: #334155; color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px;
     }
     .install-btn { background: #0284c7; display: none; }
+    .prev-banner {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      display: none;
+    }
+    .prev-banner-title { font-weight: 700; color: #e2e8f0; margin-bottom: 4px; }
+    .prev-line { display: flex; justify-content: space-between; gap: 8px; }
     .section {
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;
     }
@@ -177,6 +189,26 @@
       <div class="actions-top">
         <button type="button" class="install-btn" id="installBtn">تثبيت</button>
         <button type="button" class="lang-btn" id="langToggle">RU / عربي</button>
+      </div>
+    </div>
+
+    <div class="prev-banner" id="prevBanner">
+      <div class="prev-banner-title" id="prevBannerTitle">مقارنة مع آخر إغلاق</div>
+      <div class="prev-line">
+        <span id="prevMetaLbl">آخر جرد:</span>
+        <strong id="prevMetaVal">-</strong>
+      </div>
+      <div class="prev-line">
+        <span id="prevOpeningCmpLbl">فرق الافتتاح (UZS):</span>
+        <strong id="prevOpeningCmpVal">-</strong>
+      </div>
+      <div class="prev-line">
+        <span id="prevUsdCmpLbl">مقارنة الدولار (USD):</span>
+        <strong id="prevUsdCmpVal">-</strong>
+      </div>
+      <div class="prev-line">
+        <span id="prevCardCmpLbl">متبقي الكارتة السابق:</span>
+        <strong id="prevCardCmpVal">-</strong>
       </div>
     </div>
 
@@ -312,10 +344,16 @@
     const USD_DENOMS = [100, 50];
     let lang = "ar";
     let deferredInstallPrompt = null;
+    let previousShift = null;
 
     const i18n = {
       ar: {
         dir: "rtl", title: "جرد النقدية اليومي (UZS) / Касса",
+        prevTitle: "مقارنة مع آخر إغلاق",
+        prevMetaLbl: "آخر جرد:",
+        prevOpeningCmpLbl: "فرق الافتتاح (UZS):",
+        prevUsdCmpLbl: "مقارنة الدولار (USD):",
+        prevCardCmpLbl: "متبقي الكارتة السابق:",
         secBasic: "بيانات الوردية", cashier: "اسم الكاشير / الوردية",
         opening: "رصيد أول الوردية (النقد الموجود من قبل) (UZS)",
         secPos: "المبيعات اليومية POS (UZS)", posCash: "مبيعات POS نقدا (UZS)",
@@ -342,10 +380,16 @@
         sendFailed: "تعذر إرسال التقرير ⚠️",
         match: "مطابق ✅", surplus: "زيادة 📈", shortage: "عجز ⚠️",
         toggle: "RU / عربي", sending: "جاري الإرسال...", done: "تم إرسال التقرير وحفظه في Google Sheet ✅",
-        autoOpening: "تم جلب رصيد أول الوردية تلقائياً من آخر جرد"
+        autoOpening: "تم جلب رصيد أول الوردية تلقائياً من آخر جرد",
+        rateChanged: "تغير سعر الصرف"
       },
       ru: {
         dir: "ltr", title: "Закрытие кассы (UZS) / جرد الكاسا",
+        prevTitle: "Сравнение с прошлым закрытием",
+        prevMetaLbl: "Последняя смена:",
+        prevOpeningCmpLbl: "Разница открытия (UZS):",
+        prevUsdCmpLbl: "Сравнение USD:",
+        prevCardCmpLbl: "Остаток карты (прошлый):",
         secBasic: "Данные смены", cashier: "Имя кассира / Смена",
         opening: "Остаток на начало смены (наличные) (UZS)",
         secPos: "Продажи за день POS (UZS)", posCash: "POS наличные (UZS)",
@@ -372,11 +416,17 @@
         sendFailed: "Ошибка отправки отчета ⚠️",
         match: "Совпадает ✅", surplus: "Излишек 📈", shortage: "Недостача ⚠️",
         toggle: "عربي / RU", sending: "Отправка...", done: "Отчет отправлен и сохранен в Google Sheet ✅",
-        autoOpening: "Остаток на начало смены подставлен автоматически"
+        autoOpening: "Остаток на начало смены подставлен автоматически",
+        rateChanged: "Курс изменился"
       }
     };
 
     const els = {
+      prevBanner: document.getElementById("prevBanner"),
+      prevMetaVal: document.getElementById("prevMetaVal"),
+      prevOpeningCmpVal: document.getElementById("prevOpeningCmpVal"),
+      prevUsdCmpVal: document.getElementById("prevUsdCmpVal"),
+      prevCardCmpVal: document.getElementById("prevCardCmpVal"),
       cashier: document.getElementById("cashier"),
       pin: document.getElementById("pin"),
       openingCash: document.getElementById("openingCash"),
@@ -413,6 +463,38 @@
     function setMsg(type, text) {
       els.msg.className = type ? `msg ${type}` : "msg";
       els.msg.textContent = text;
+    }
+
+    function updatePreviousComparison(currentOpening, currentUsd, currentRate) {
+      const t = i18n[lang];
+      if (!previousShift || !previousShift.has_previous) {
+        els.prevBanner.style.display = "none";
+        return;
+      }
+
+      els.prevBanner.style.display = "block";
+      const prevOpening = Number(previousShift.opening_cash || 0);
+      const prevUsd = Number(previousShift.last_usd_amount || 0);
+      const prevRate = Number(previousShift.last_usd_rate || 0);
+      const prevCardRem = Number(previousShift.last_card_remaining || 0);
+
+      const meta = [previousShift.last_date, previousShift.last_cashier].filter(Boolean).join(" • ") || "-";
+      els.prevMetaVal.textContent = meta;
+
+      const openDiff = currentOpening - prevOpening;
+      els.prevOpeningCmpVal.className = openDiff === 0 ? "ok" : "warn";
+      els.prevOpeningCmpVal.textContent = openDiff === 0
+        ? `${t.match} (${fmtUZS(prevOpening)})`
+        : `${openDiff > 0 ? "+" : ""}${fmtUZS(openDiff)} (من ${fmtUZS(prevOpening)})`;
+
+      const usdDiff = currentUsd - prevUsd;
+      const rateNote = (prevRate > 0 && currentRate !== prevRate) ? ` • ${t.rateChanged}: ${fmt(prevRate)}→${fmt(currentRate)}` : "";
+      els.prevUsdCmpVal.className = usdDiff === 0 ? "ok" : "warn";
+      els.prevUsdCmpVal.textContent = (usdDiff === 0
+        ? `${t.match} (${fmt(prevUsd)} USD)`
+        : `${usdDiff > 0 ? "+" : ""}${fmt(usdDiff)} USD (من ${fmt(prevUsd)})`) + rateNote;
+
+      els.prevCardCmpVal.textContent = fmtUZS(prevCardRem);
     }
 
     function renderDenoms() {
@@ -535,6 +617,8 @@
         els.statusText.classList.add("ok");
       }
 
+      updatePreviousComparison(opening, denoms.usdRawTotal, usdRate);
+
       return {
         opening, posCash, posTerminal, posTransfers, posTotal,
         expenses, refunds, expected, denoms,
@@ -548,7 +632,9 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = t.dir;
       const map = {
-        "t-title": t.title, "t-sec-basic": t.secBasic, "l-cashier": t.cashier,
+        "t-title": t.title, "prevBannerTitle": t.prevTitle, "prevMetaLbl": t.prevMetaLbl,
+        "prevOpeningCmpLbl": t.prevOpeningCmpLbl, "prevUsdCmpLbl": t.prevUsdCmpLbl, "prevCardCmpLbl": t.prevCardCmpLbl,
+        "t-sec-basic": t.secBasic, "l-cashier": t.cashier,
         "l-opening": t.opening, "t-sec-pos": t.secPos, "l-pos-cash": t.posCash,
         "l-pos-terminal": t.posTerminal, "l-pos-transfers": t.posTransfers,
         "t-sec-cashflow": t.secCashflow, "l-expenses": t.expenses, "l-refunds": t.refunds,
@@ -576,14 +662,35 @@
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?action=last_opening`, { method: "GET" });
         const data = await res.json();
-        if (res.ok && data.ok && data.has_previous) {
-          if (document.activeElement !== els.openingCash && Number(els.openingCash.value || 0) === 0) {
-            els.openingCash.value = Math.round(Number(data.opening_cash || 0));
-            calc();
-          }
-          const dateSuffix = data.last_date ? ` (${data.last_date})` : "";
-          setMsg("", `${i18n[lang].autoOpening}${dateSuffix}`);
+        if (!res.ok || !data.ok || !data.has_previous) {
+          previousShift = null;
+          updatePreviousComparison(0, 0, 0);
+          return;
         }
+
+        previousShift = data;
+
+        if (document.activeElement !== els.openingCash && Number(els.openingCash.value || 0) === 0) {
+          els.openingCash.value = Math.round(Number(data.opening_cash || 0));
+        }
+
+        if (Number(data.last_usd_rate || 0) > 0 && Number(els.usdRate.value || 0) === 12000) {
+          els.usdRate.value = Math.round(Number(data.last_usd_rate));
+        }
+
+        calc();
+
+        const parts = [];
+        if (data.last_date) parts.push(data.last_date);
+        if (data.last_cashier) parts.push(data.last_cashier);
+        if (Number(data.last_usd_amount || 0) > 0) {
+          parts.push(`USD: ${fmt(Number(data.last_usd_amount))} @ ${fmt(Number(data.last_usd_rate || 0))}`);
+        }
+        if (Number(data.last_card_remaining || 0) > 0) {
+          parts.push(`الكارتة: ${fmtUZS(Number(data.last_card_remaining))}`);
+        }
+        const suffix = parts.length ? ` (${parts.join(" | ")})` : "";
+        setMsg("", `${i18n[lang].autoOpening}${suffix}`);
       } catch (_) {}
     }
 
